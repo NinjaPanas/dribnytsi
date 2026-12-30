@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Дрібниці!</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Гра про дроби: поріж шоколад на однакові часточки, склади їх у вередливу коробку й подивися, чому 1/2 + 1/3 не дорівнює 2/5.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Дрібниці!">
+<meta property="og:description" content="Гра про дроби: поріж шоколад на однакові часточки, склади їх у вередливу коробку й подивися, чому 1/2 + 1/3 не дорівнює 2/5.">
+<meta property="og:url" content="https://ninjapanas.github.io/dribnytsi/">
+<meta property="og:image" content="https://ninjapanas.github.io/dribnytsi/docs/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='12' width='88' height='82' rx='18' fill='%23d79400'/%3E%3Crect x='6' y='6' width='88' height='80' rx='18' fill='%23ffcf24'/%3E%3Ccircle cx='35' cy='30' r='11' fill='%23fff'/%3E%3Ccircle cx='65' cy='30' r='11' fill='%23fff'/%3E%3Ccircle cx='37' cy='32' r='5.5'/%3E%3Ccircle cx='63' cy='32' r='5.5'/%3E%3Cg fill='%239a5527'%3E%3Crect x='16' y='48' width='21' height='28' rx='5'/%3E%3Crect x='39.500' y='48' width='21' height='28' rx='5'/%3E%3C/g%3E%3Crect x='63' y='48' width='21' height='28' rx='5' fill='%23d4567f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--sky1:light-dark(#6cc9f4,#122c47);--sky2:light-dark(#d9f4ff,#3b7391);--ink:light-dark(#0c2a42,#f0f9ff);
+--cloud:light-dark(#ffffff,#5b8fab);--far:light-dark(#9fdcf3,#2b5a78);--sun:light-dark(#fff3b0,#f6f1d8);
+--grass:light-dark(#74c545,#4d9440);--grass2:light-dark(#4f9f2f,#356f2f);--soil:light-dark(#b0703f,#7f5233);--soil2:light-dark(#84502a,#5b3820);
+--paper:light-dark(#ffffff,#16242f);--line:light-dark(#d5e8f6,#22384a);--pen:light-dark(#1c3fa8,#a9c8ff);--margin:light-dark(#f08a86,#a34e4c);
+--card:light-dark(#ffffff,#1e303e);--edge:light-dark(#b9d3e4,#36506300);--btn:light-dark(#e3f3fc,#2a4355);--ring:light-dark(#ffffff,#0f2233);
+--x:#ffcf24;--x2:#d79400;--neg:#e23d2b;--neg2:#9c2113;--mul:#7a3ccf;--mul2:#4e218c;--den:#0b8460;--den2:#05533c;
+--c0:#9a5527;--c02:#643110;--c1:#d4567f;--c12:#94304f;--tray:#fff1d2;--trayline:#b98a4e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;display:grid;grid-template-rows:auto auto minmax(330px,1fr) auto;color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",system-ui,sans-serif;background:linear-gradient(var(--sky1),var(--sky2) 75%);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+
+header{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:10px max(16px,3vw)}
+header strong{font-weight:900;font-size:18px;margin-right:auto}
+nav{display:flex;gap:4px}
+nav button{height:44px;padding:0 14px;border-radius:22px;font-weight:500}
+nav button[aria-current=true]{background:var(--card);font-weight:700}
+#snd{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+#snd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd[aria-pressed=false] .on,#snd[aria-pressed=true] .off{display:none}
+
+#head{padding:4px max(16px,3vw) 0;display:grid;justify-items:center;text-align:center;gap:8px;z-index:2}
+h1{margin:0;font-weight:900;font-size:clamp(30px,5vw,50px);line-height:1.05;text-wrap:balance}
+#head p{margin:0;max-width:62ch;font-size:clamp(16px,1.9vw,19px);line-height:1.4;text-wrap:pretty}
+#strip{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:4px 4px 8px;scrollbar-width:thin}
+#strip button{flex:none;width:44px;height:48px;border-radius:12px;background:color-mix(in srgb,var(--card) 65%,transparent);font-weight:700;line-height:1.1;display:grid;place-content:center}
+#strip button small{display:block;font-size:13px;letter-spacing:-1px;color:light-dark(#8a5c00,#ffd75e);height:14px}
+#strip button[aria-current=true]{background:var(--x);color:#332100}
+#strip button[aria-current=true] small{color:#6b4500}
+#strip i{flex:none;width:8px}
+form{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:end}
+form label{display:grid;text-align:left;font-size:14px;gap:2px}
+form input{height:48px;width:min(250px,70vw);border-radius:12px;border:2px solid var(--ink);background:var(--card);padding:0 12px;font-size:20px;font-weight:500}
+
+#stage{position:relative;overflow-x:clip;overflow-y:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;container-type:size}
+#bg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#isl{position:absolute;left:50%;width:min(1180px,98%);transform:translateX(-50%);overflow:visible;pointer-events:none}
+.tree{position:absolute;width:74px;height:120px;pointer-events:none;display:none}
+#eq{position:absolute;inset:0;display:grid;grid-template-columns:min(1020px,100% - 16px);justify-content:center;align-content:start;gap:8px}
+.ln{position:relative;display:grid;grid-template-columns:var(--fw) minmax(0,1fr);align-items:center;height:calc(var(--h) + 12px);padding:0 10px;border-radius:18px;background:color-mix(in srgb,var(--card) 58%,transparent);--fw:calc(var(--h)*1.42)}
+.mix .ln{--fw:calc(var(--h)*1.62)}
+#lR{height:calc(var(--h) + 18px);margin-top:calc(var(--h)*.6 + 2px);background:var(--x);box-shadow:0 0 0 2px var(--ring),0 9px 0 2px var(--x2)}
+.gone .fig{opacity:.4}
+.fig{display:flex;align-items:center;font-size:calc(var(--h)*.42);font-weight:900;padding-right:8px}
+.fi{display:flex;align-items:center;gap:.12em;width:max-content}
+.op{font-size:1.1em;line-height:1;width:.62em;text-align:center}
+.op.neg{color:light-dark(var(--neg),#ff8d7e);background:none}
+.op.mul{color:light-dark(var(--mul),#cfa8ff);background:none;font-size:1.9em;width:.36em}
+.frac{display:flex;flex-direction:column;gap:.1em}.frac>.r:first-child{margin-bottom:.06em}
+.r{display:flex;align-items:center;gap:.03em;justify-content:center}
+.bar{display:block;align-self:stretch;min-width:1em;height:.09em;border-radius:.05em;background:currentColor}
+#lR .fig{color:#332100}
+.dot{font-weight:900;font-size:.8em;line-height:1;padding:0 .06em}
+.tile{position:relative;display:grid;grid-auto-flow:column;place-content:center;align-items:center;height:1em;min-width:.92em;padding:0 .14em;border-radius:.24em;color:#fff;background:var(--c);box-shadow:0 0 0 .045em var(--ring),0 .09em 0 .045em var(--c2);line-height:1;font-weight:700}
+.tile>span{font-size:.74em;white-space:nowrap}
+.c0{--c:var(--c0);--c2:var(--c02)}.c1{--c:#c2416c;--c2:var(--c12)}.neg{--c:var(--neg);--c2:var(--neg2)}.mul{--c:var(--mul);--c2:var(--mul2)}.den{--c:var(--den);--c2:var(--den2)}
+.ask{--c:#33475a;--c2:#17232e}
+
+/* the chocolate: every strip has the same scale, so lengths can be compared by eye */
+.strp{position:relative;height:var(--h);font-size:var(--h)}
+#lR .strp{background:var(--tray);border-radius:8px;box-shadow:0 0 0 5px var(--tray),0 0 0 7px var(--x2)}
+.un{position:absolute;top:0;bottom:0;border:2px solid color-mix(in srgb,var(--ink) 42%,transparent);border-radius:7px}
+.dv,.hz{position:absolute;pointer-events:none}
+.dv{top:2px;bottom:2px;width:0;border-left:2px dashed color-mix(in srgb,var(--ink) 34%,transparent);margin-left:-1px}
+.hz{height:0;border-top:2px dashed color-mix(in srgb,var(--ink) 34%,transparent);margin-top:-1px}
+#lR .un,#lR .dv,#lR .hz{border-color:var(--trayline)}
+.por{position:absolute;left:0;top:0;bottom:0;display:block;font-size:inherit}
+.por.w1{width:100%}
+.pc{position:absolute;border-radius:min(.13em,7px);background:var(--c0);box-shadow:inset 0 .07em 0 #ffffff3d,inset 0 -.1em 0 #0000003d;display:grid;place-content:center;color:#fff;font-weight:500;overflow:hidden}
+.pc .fr{font-size:15px;line-height:1.05}.pc>b{font-size:18px}
+.eat .pc,.sten .pc{box-shadow:none;border:2px dashed var(--neg);background:color-mix(in srgb,var(--neg) 20%,transparent);color:var(--ink)}
+.sten .pc{border:2px solid var(--mul);background:color-mix(in srgb,var(--mul) 42%,transparent);color:#fff}
+.sten .un{border-color:var(--mul)}.sten .hz{border-color:var(--mul)}
+.mouth{position:absolute;width:calc(var(--h)*.66);height:calc(var(--h)*.66);right:calc(var(--h)*-.42);top:calc(var(--h)*.17);z-index:2;overflow:visible}
+.mouth g{transform-origin:50px 50px}.mouth .up{transform:rotate(27deg)}.mouth .dn{transform:rotate(-27deg)}
+.chomp .up{animation:chU .22s infinite alternate}.chomp .dn{animation:chD .22s infinite alternate}
+@keyframes chU{to{transform:rotate(2deg)}}@keyframes chD{to{transform:rotate(-2deg)}}
+[data-m]{cursor:grab;touch-action:none}
+.in{cursor:default;touch-action:auto}
+button.por:not(.in)::after{content:"";position:absolute;inset:-6px max(-14px,(100% - 48px)/2)}
+.por[data-m]:not(.in):hover .pc{filter:brightness(1.1)}
+.lifted .pc,.lifted .mouth{visibility:hidden}
+.tool.lifted{opacity:.3}
+.pv.cutl{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 1.5px var(--mul);z-index:3;pointer-events:none}
+.pv.grp,.pv.land{position:absolute;z-index:3;pointer-events:none;border:3px solid var(--den);border-radius:9px;top:-5px;bottom:-5px;background:#0b846024}
+.pv.grp.bad,.pv.land.bad{border-color:var(--neg);border-style:dashed;background:#e23d2b26}
+.pv.land.bad{background:repeating-linear-gradient(90deg,#e23d2b33 0 calc(var(--s) - 3px),var(--neg) calc(var(--s) - 3px) var(--s))}
+.pv.row{position:absolute;z-index:3;pointer-events:none;border:2px solid var(--mul);background:color-mix(in srgb,var(--mul) 38%,transparent)}
+.hot{outline:4px solid var(--mul);outline-offset:1px}.hot.ok{outline-color:var(--den)}.hot.bad{outline-color:var(--neg)}
+
+#lid{position:absolute;left:18px;bottom:calc(100% - 3px);width:var(--lw);height:calc(var(--h)*.6);border-radius:18px 18px 0 0;background:linear-gradient(#ffdf6b,var(--x));box-shadow:0 0 0 2px var(--ring);display:grid;place-items:center;transform-origin:50% 100%;--lw:clamp(96px,var(--h)*2,180px);clip-path:inset(-4px -4px 0 -4px)}
+#lid svg{position:absolute;inset:3% 0 5%;width:100%;height:92%;overflow:visible}
+#say{position:absolute;left:calc(18px + clamp(96px,var(--h)*2,180px) + 14px);bottom:calc(100% + var(--h)*.12);background:var(--card);color:var(--ink);font-size:15px;font-weight:500;padding:5px 12px;border-radius:14px;white-space:nowrap;pointer-events:none}
+#say::after{content:"";position:absolute;right:100%;top:50%;border:7px solid transparent;border-right-color:var(--card);margin-top:-7px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{translate:-8px 0}40%,80%{translate:8px 0}}
+.win #lid{animation:hop .6s 3}
+@keyframes hop{40%{transform:translateY(-.18em) rotate(-5deg)}70%{transform:rotate(4deg)}}
+.chop .pc{animation:chop .34s backwards;animation-delay:calc(var(--i)*30ms)}
+@keyframes chop{0%{transform:translateY(0)}40%{transform:translateY(-9px)}100%{transform:none}}
+
+#tools{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px}
+#tools .cap{background:var(--card);font-size:15px;font-weight:500;padding:4px 12px;border-radius:14px;line-height:1.3}
+#tools .set{display:flex;gap:8px}
+.tool{position:relative;width:62px;height:54px;font-weight:700;font-size:22px}
+.tool svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tool b{position:absolute;font-weight:900;line-height:1}
+.kn{color:#1b2c3a}.kn b{left:0;width:70%;text-align:center;top:15px}
+.mo{color:#fff}.mo b{inset:0;display:grid;place-content:center;white-space:nowrap}
+.tool:hover svg{filter:brightness(1.06)}
+.tool[aria-pressed=true]{outline:4px solid var(--x);outline-offset:2px;border-radius:14px}
+.chip{height:48px;padding:0 20px;border-radius:24px;background:var(--x);color:#332100;font-weight:700;white-space:nowrap;box-shadow:0 0 0 2px var(--ring),0 5px 0 2px var(--x2);animation:pulse 1.3s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#ghost{position:absolute;left:0;top:0;z-index:5;pointer-events:none;cursor:grabbing;filter:drop-shadow(0 8px 0 #0002)}
+#ghost .por{position:relative;width:100%!important;height:100%}
+#ghost.see{opacity:.72}
+.lost{animation:lost .9s ease-in .15s both}
+@keyframes lost{to{transform:translateY(90px) rotate(8deg);opacity:0}}
+.bit{position:absolute;width:14px;height:14px;border-radius:3px;pointer-events:none;z-index:6}
+#pick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border-radius:22px;padding:12px 16px;z-index:7;text-align:center;width:min(470px,96%);box-shadow:0 10px 0 #0003}
+#pick p{margin:0 0 10px;font-weight:700}
+#pops{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#pops button{background:#33475a;color:#fff;border-radius:14px;min-width:76px;min-height:66px;padding:4px 12px;font-weight:700;font-size:21px;box-shadow:0 5px 0 #17232e}
+#pops button:disabled{opacity:.35;cursor:default}
+#cmp{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:14px;font-size:14px;font-weight:500;text-align:right}
+#cmp div{position:relative;height:30px}
+#pick>button{margin-top:8px;height:44px;padding:0 14px;text-decoration:underline}
+#cards{position:absolute;inset:0;padding:16px max(16px,3vw);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-content:center;max-width:1180px;margin:auto}
+#cards>div{background:var(--card);border-radius:22px;padding:20px 12px;display:grid;justify-items:center;gap:12px;text-align:center;font-size:15px;line-height:1.35}
+#cards span.go{display:flex;align-items:center;gap:.22em;font-size:clamp(23px,2.7cqw,34px);height:2.6em;font-weight:900}
+#cards .go>svg{width:.9em;height:.7em;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+
+#dock{position:relative;z-index:3;background-color:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;padding:16px max(16px,3vw) 20px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 28px;align-items:start}
+#coach{min-height:84px;margin:0;font-size:17px;line-height:1.45;font-weight:500;background:var(--paper);border-radius:12px;padding:6px 8px}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#ctl>span{background:var(--paper);padding:4px 8px;font-size:15px}
+#ctl button,form button{height:48px;padding:0 18px;border-radius:14px;background:var(--btn);font-weight:500}
+#ctl button.go,form button.go{background:var(--x);color:#332100;font-weight:700;box-shadow:0 4px 0 var(--x2)}
+#ctl button:disabled{opacity:.45;cursor:default}
+#left{display:grid;gap:10px}
+#exp{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;background:var(--paper);width:fit-content;border-radius:8px;padding-right:8px;cursor:pointer}
+#exp input{width:22px;height:22px;accent-color:#7a3ccf}
+#book{border-left:2px solid var(--margin);padding-left:16px;font:700 27px/44px Caveat,"Segoe Print",cursive;color:var(--pen);height:196px;overflow:auto}
+#book div{display:flex;gap:18px;justify-content:space-between;min-height:52px;align-items:center;width:fit-content;min-width:min(100%,260px)}
+#book em{font-style:normal;color:light-dark(#b3261e,#ff9c92);border-left:2px solid currentColor;padding-left:10px;line-height:30px;white-space:nowrap}
+#book div>span{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:.95;font-size:.86em}
+.fr>span:first-child{border-bottom:2px solid;padding:0 4px 1px}
+.nb{white-space:nowrap}
+#coach .fr,#head p .fr,#pick p .fr,#cards .fr{font-size:.86em;line-height:1.15;margin:0 2px}
+@media(min-width:1180px){.tree{display:block}}
+@media(max-height:720px) and (min-width:761px){h1{font-size:32px}#head{gap:4px}#coach{min-height:54px}#dock{padding:10px max(16px,3vw) 12px}#book{height:166px}}
+@media(max-width:760px){
+ header strong{font-size:0}nav{margin-right:auto}
+ body{grid-template-rows:auto auto minmax(364px,1fr) auto}
+ .ln{padding:0 9px}#say{font-size:14px;padding:4px 10px}
+ #tools{flex-direction:column;gap:5px;min-height:80px;margin-top:20px}#tools .cap{font-size:14px;padding:2px 10px}#tools .set{gap:5px}.tool{width:52px;height:50px;font-size:20px}.kn b{top:13px}
+ #dock{grid-template-columns:minmax(0,1fr);gap:12px}#coach{min-height:60px;font-size:16px}
+ #book{height:auto;max-height:260px;min-height:180px;font-size:24px}#book div{gap:12px}
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#cards>div{padding:10px 8px;gap:4px;font-size:14px}#cards span.go{font-size:21px;height:2.7em}
+ body.cards{grid-template-rows:auto auto minmax(400px,1fr) auto}
+ nav button{padding:0 11px}#ctl button{padding:0 14px}
+ #pick{padding:10px}#pops button{padding:4px 9px;font-size:19px;min-width:64px}
+}
+@media(max-width:350px){.tool{width:46px}#tools .set{gap:3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <strong>Дрібниці!</strong>
+ <nav aria-label="Розділи"><button id="v-urok" data-v="urok">Урок</button><button id="v-hra" data-v="hra">Гра</button><button id="v-svoie" data-v="svoie">Свій приклад</button></nav>
+ <button id="snd" aria-pressed="true" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m17 9 5 6m0-6-5 6"/></svg></button>
+</header>
+<section id="head">
+ <h1 id="h">Дрібниці!</h1>
+ <p id="p"></p>
+ <div id="strip" hidden aria-label="Рівні"></div>
+ <form id="own" hidden>
+  <label for="src">Приклад із двома дробами<input id="src" value="2/3 + 1/4" autocomplete="off" spellcheck="false" maxlength="40"></label>
+  <button class="go">Поставити</button><button type="button" id="rnd">Випадковий</button>
+ </form>
+</section>
+<main id="stage">
+ <svg id="bg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <circle cx="985" cy="105" r="62" fill="var(--sun)"/>
+  <g fill="var(--far)"><path d="M90 330q70-26 150 0-20 50-62 74-16 14-32-2-40-30-56-72z"/><path d="M930 300q56-20 118 0-14 40-48 58-14 10-26-2-32-22-44-56z"/></g>
+  <g fill="var(--cloud)"><path opacity=".9" d="M150 150a34 34 0 0 1 62-20 46 46 0 0 1 84 16 30 30 0 0 1 6 60H156a28 28 0 0 1-6-56z"/><path opacity=".75" d="M690 92a24 24 0 0 1 44-14 32 32 0 0 1 58 12 21 21 0 0 1 4 42H694a20 20 0 0 1-4-40z"/>
+  <path opacity=".8" d="M-20 600v-60a60 60 0 0 1 104-34 78 78 0 0 1 142-6 66 66 0 0 1 116 26 54 54 0 0 1 98 14 60 60 0 0 1 112 4 70 70 0 0 1 128-20 62 62 0 0 1 112-10 76 76 0 0 1 140 2 66 66 0 0 1 118 14 56 56 0 0 1 104 10 50 50 0 0 1 76 40v60z"/></g>
+ </svg>
+ <svg id="isl" viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true"><path d="M14 26Q50 6 140 14 400-6 660 14 760 10 786 28 764 74 660 92 600 140 440 156 380 162 330 142 190 132 140 96 40 78 14 26z" fill="var(--soil)"/><path d="M786 28Q764 74 660 92 600 140 440 156 500 120 540 92 670 70 786 28z" fill="var(--soil2)"/><path d="M8 24Q36 2 130 10 400-10 670 10 770 4 794 26 770 48 716 38 690 60 640 42 590 62 530 42 480 60 420 42 360 62 300 42 250 60 196 42 140 60 96 40 30 48 8 24z" fill="var(--grass)"/><path d="M794 26Q770 48 716 38 690 60 640 42 590 62 530 42 660 38 794 26z" fill="var(--grass2)"/></svg>
+ <svg class="tree" id="t1" viewBox="0 0 74 120" aria-hidden="true"><path d="M37 118V56" stroke="var(--ring)" stroke-width="7" stroke-linecap="round"/><circle cx="37" cy="36" r="30" fill="#d4567f" stroke="var(--ring)" stroke-width="3"/><path d="M37 36a7 7 0 0 1 14 0 14 14 0 0 1-28 0 21 21 0 0 1 42-2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/></svg>
+ <svg class="tree" id="t2" viewBox="0 0 74 120" aria-hidden="true"><path d="M37 118V56" stroke="var(--ring)" stroke-width="7" stroke-linecap="round"/><circle cx="37" cy="40" r="26" fill="#7a3ccf" stroke="var(--ring)" stroke-width="3"/><path d="M37 40a6 6 0 0 1 12 0 12 12 0 0 1-24 0 18 18 0 0 1 36-2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/></svg>
+ <div id="eq">
+  <div class="ln" id="lA"><div class="fig" id="fA"></div><div class="strp" id="sA"></div></div>
+  <div class="ln" id="lB"><div class="fig" id="fB"></div><div class="strp" id="sB"></div></div>
+  <div class="ln" id="lR"><div id="lid" aria-hidden="true"></div><span id="say"></span><div class="fig" id="fR"></div><div class="strp" id="sR"></div></div>
+  <div id="tools"></div>
+ </div>
+ <div id="cards" hidden></div>
+ <div id="pick" hidden role="dialog" aria-label="Обери, що станеться з дробом"><p></p><div id="pops"></div><div id="cmp"></div><button id="pickno">Повернути на місце</button></div>
+</main>
+<section id="dock">
+ <div id="left"><p id="coach" role="status"></p><div id="ctl"></div>
+ <label id="exp" for="expert" hidden><input type="checkbox" id="expert">Сам обираю, що станеться з дробом</label></div>
+ <div id="book" tabindex="0" aria-label="Запис у зошиті"></div>
+</section>
+<script>
+{
+/* ---------- the maths ----------
+   a portion is {w:wholes, n:pieces taken, d:pieces in a whole bar};
+   a position is {a, b, op:'+'|'-'|'*', in:[who is already in the box], r:the result once both are in} */
+const copy=o=>JSON.parse(JSON.stringify(o)), gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a/gcd(a,b)*b;
+const MAX=72, val=t=>t.w+t.n/t.d, dn=t=>t.n?t.d:1, ceil=v=>Math.ceil(v-1e-9), other=w=>w==='a'?'b':'a';
+const cmpV=(a,b)=>(a.w*a.d+a.n)*b.d-(b.w*b.d+b.n)*a.d;
+const P=(w,n,d)=>({w,n,d});
+
+function parse(src){
+ const s=src.replace(/[¼-¾⅐-⅞]/g,c=>' '+c.normalize('NFKD')).replace(/[−–—]/g,'-').replace(/[⁄÷∕:]/g,'/').replace(/[×·∙xXхХ]/g,'*').replace(/=.*$/,'')
+  .trim().replace(/\s*\/\s*/g,'/').replace(/\s*([-+*])\s*/g,'$1').replace(/\s+/g,' ');
+ const m=s.match(/^([\d /]+)([-+*])([\d /]+)$/);
+ if(!m)throw Error('Потрібні два дроби, а між ними +, − або ·. Приклад: 1/2 + 1/3');
+ const num=q=>{const k=q.match(/^(?:(\d+) )?(\d+)\/(\d+)$|^(\d+)$/);
+  if(!k)throw Error('Дріб пиши через риску, а цілу частину відділяй пробілом. Приклад: 1 2/3');
+  const t=k[4]?P(+k[4],0,1):P(+(k[1]||0),+k[2],+k[3]);
+  if(!t.d)throw Error('На нуль часточок плитку не поріжеш. Постав унизу інше число.');
+  if(t.d===1||!t.n){t.w+=t.d===1?t.n:0;t.n=0;t.d=1}
+  return t};
+ const a=num(m[1]),b=num(m[3]),op=m[2];
+ if(a.w||b.w)for(const t of[a,b])if(t.n>=t.d){t.w+=Math.floor(t.n/t.d);t.n%=t.d;if(!t.n)t.d=1}
+ if(!val(a)||!val(b))throw Error('Нуль шоколаду в коробку не покладеш. Візьми числа, більші за нуль.');
+ if(!a.n&&!b.n)throw Error('Тут самі цілі плитки. Додай хоча б один дріб.');
+ if(op==='-'&&cmpV(a,b)<0)throw Error('Стільки не відкусиш: друге число більше за перше.');
+ if(Math.max(a.d,b.d)>20||(op==='*'?a.d*b.d:lcm(a.d,b.d))>60)throw Error('Такі дрібні часточки не розгледіти. Візьми менші знаменники.');
+ const s0={a,b,op,in:[],r:null};
+ if(capOf(s0)>6)throw Error('Забагато шоколаду: у коробку влазить не більше 6 плиток.');
+ return s0}
+const capOf=s=>Math.max(1,ceil(val(s.b)),s.op==='*'?ceil(ceil(val(s.a))*val(s.b)):ceil(s.op==='+'?val(s.a)+val(s.b):val(s.a)));
+
+const mixed=t=>t.w>0&&t.n>0;
+/* moves: cut (knife), put (into the box), red (mould), comp (collect a whole bar), brk (break one whole bar), imp (break all of them) */
+function apply(st,m){
+ const s=copy(st);
+ if(m.t==='cut'){const t=s[m.who],nd=t.n?t.d*m.k:m.k;
+  if(lcm(nd,dn(s[other(m.who)]))>MAX)return{err:'crumb'};
+  if(t.n)t.n*=m.k;else{t.w--;t.n=m.k}
+  t.d=nd;return{st:s}}
+ if(m.t==='put'){
+  const t=s[m.who],o=s[other(m.who)],head={'-':'a','*':'b'}[s.op];
+  if(!s.in.length){if(head&&m.who!==head)return{err:'empty'};s.in=[m.who];return{st:s}}
+  if(s.op==='*'){if(mixed(s.a)||mixed(s.b))return{err:'mixed'};
+   const[p,q]=s.a.n?[s.a.n,s.a.d]:[s.a.w,1],[n,d]=s.b.n?[s.b.n,s.b.d]:[s.b.w,1];
+   s.r={...P(0,p*n,q*d),runs:[[0,p*n/(q*d)]],grid:{p,q,n,d}}}
+  else{
+   if(t.n&&o.n&&t.d!==o.d)return{err:'diff'};
+   const D=t.n?t.d:o.d;
+   if(s.op==='-'){if(s.a.n<s.b.n||s.a.w<s.b.w)return{err:'few'};
+    s.r=P(s.a.w-s.b.w,s.a.n-s.b.n,D);s.r.runs=[[0,val(s.r)]];s.r.src=['a'];s.r.cnt=[s.r.w,s.r.n]}
+   else s.r={...P(t.w+o.w,t.n+o.n,D),runs:[o,t].map((q,i)=>[(m.who==='b')===!!i?1:0,q.w]).concat([o,t].map((q,i)=>[(m.who==='b')===!!i?1:0,q.n/D])),src:[other(m.who),m.who],cnt:[o.w,o.n]};
+   if(!s.r.n)s.r.d=1}
+  s.in.push(m.who);return{st:s}}
+ if(m.t==='red'){const r=s.r;if(r.n%m.k)return{err:'nodivN'};if(r.d%m.k)return{err:'nodivD'};
+  r.n/=m.k;r.d/=m.k;delete r.grid;delete r.src;if(r.d===1){r.w+=r.n;r.n=0}return{st:s}}
+ if(m.t==='comp'){const r=s.r;r.w+=Math.floor(r.n/r.d);r.n%=r.d;if(!r.n)r.d=1;delete r.grid;delete r.src;return{st:s}}
+ if(m.t==='brk'){const D=s.a.n?s.a.d:s.b.d;s.a=P(s.a.w-1,s.a.n+D,D);return{st:s}}
+ if(m.t==='imp'){for(const k of'ab')if(mixed(s[k]))s[k]=P(0,s[k].w*s[k].d+s[k].n,s[k].d);return{st:s}}}
+
+const done=s=>!!s.r&&(!s.r.n||(s.r.n<s.r.d&&gcd(s.r.n,s.r.d)===1));
+/* the next step: used by the hint, by the number of stars and to check that an example can be solved */
+function next(s){
+ if(done(s))return null;
+ if(s.r)return s.r.n>=s.r.d?{t:'comp'}:{t:'red',k:gcd(s.r.n,s.r.d)};
+ if(s.op==='*')return mixed(s.a)||mixed(s.b)?{t:'imp'}:{t:'put',who:s.in.length?'a':'b'};
+ const L=lcm(dn(s.a),dn(s.b));
+ for(const who of'ab')if(s[who].n&&s[who].d!==L)return{t:'cut',who,k:L/s[who].d};
+ if(s.op==='-'&&s.in.length&&s.a.n<s.b.n)return{t:'brk'};
+ return{t:'put',who:s.in.length?other(s.in[0]):'a'}}
+function solve(s){let par=0,m;s=copy(s);while((m=next(s))&&par<40){const r=apply(s,m);if(r.err)return null;s=r.st;par++}return done(s)?{r:s.r,par}:null}
+
+/* six knives: the useful ones, the ones for the "just multiply the denominators" way, and a few that do not help */
+function setOf(want){const out=new Set(want.filter(k=>k>1&&k<=20));for(let k=2;out.size<6;k++)out.add(k);return[...out].slice(0,6).sort((a,b)=>a-b)}
+function knives(){const a=dn(S.start.a),b=dn(S.start.b),L=lcm(a,b),m=next(st);
+ return setOf([m?.t==='cut'?m.k:0,L/a,L/b,b,a])}
+function moulds(){const r=st.r,g=gcd(r.n,r.d),w=[g];for(let k=2;k<g;k++)if(g%k===0)w.push(k);return setOf(w)}
+
+/* ---------- fractions on paper ---------- */
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const ex=(w,n,d)=>w?`<span class="nb">${w} ${fr(n,d)}</span>`:fr(n,d);
+const nt=t=>t.n?ex(t.w,t.n,t.d):String(t.w);
+const pt=t=>t.n?(t.w?t.w+' ':'')+t.n+'/'+t.d:String(t.w);
+const SG={'+':'+','-':'−','*':'·'}, pair=s=>`${nt(s.a)} ${SG[s.op]} ${nt(s.b)}`;
+const pl=(n,f)=>n%10===1&&n%100!==11?f[0]:n%10>1&&n%10<5&&(n%100<10||n%100>20)?f[1]:f[2];
+const PC=['часточка','часточки','часточок'], cnt=n=>`${n} ${pl(n,PC)}`, times=k=>`у ${k} ${pl(k,['раз','рази','разів'])}`;
+const kind=t=>({1:'цілі плитки',2:'половинки',3:'третинки',4:'четвертинки'})[dn(t)]||`часточки по ${fr(1,t.d)}`;
+
+/* ---------- drawing ---------- */
+const $=i=>document.getElementById(i),stage=$('stage'),eqEl=$('eq'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const EYES={sad:'<path d="m30 34 14 5M70 34l-14 5" stroke="#332100" stroke-width="4" stroke-linecap="round"/><path d="M42 66q8-8 16 0" fill="none" stroke="#332100" stroke-width="4" stroke-linecap="round"/>',meh:'<path d="M42 63h16" stroke="#332100" stroke-width="4" stroke-linecap="round"/>',joy:'<path d="M39 58q11 17 22 0z" fill="#332100"/>'};
+const face=m=>m==='joy'?'<path d="M32 47q6-9 12 0M56 47q6-9 12 0" fill="none" stroke="#332100" stroke-width="4.5" stroke-linecap="round"/>'+EYES.joy:'<circle cx="39" cy="46" r="8.5" fill="#fff"/><circle cx="61" cy="46" r="8.5" fill="#fff"/><circle cx="41" cy="47" r="4.2" fill="#332100"/><circle cx="59" cy="47" r="4.2" fill="#332100"/>'+EYES[m];
+function mood(m,text){$('lid').innerHTML=`<svg viewBox="26 30 48 42">${face(m)}</svg>`;$('say').textContent=text||'';$('say').hidden=!text}
+const MOUTH='<g class="dn"><path d="M8 50A42 42 0 0 0 92 50Z" fill="#c22c1c" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g><g class="up"><path d="M8 50A42 42 0 0 1 92 50Z" fill="#e23d2b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="52" cy="28" r="8" fill="#fff"/><circle cx="50" cy="29" r="4" fill="#332100"/></g>';
+const mouth=(c='')=>`<svg class="mouth ${c}" viewBox="0 0 100 100" aria-hidden="true">${MOUTH}</svg>`;
+
+const pct=v=>+(v*100).toFixed(4)+'%';
+let U=100,HH=60; /* one whole bar and the height of a strip, in pixels */
+function tint(x,l,runs){let p=0;const c=[];
+ for(const[k,len]of runs){const a=Math.max(p,x),b=Math.min(p+len,x+l);if(b-a>1e-6)c.push([k,(a-x)/l*100,(b-x)/l*100]);p+=len}
+ return c.length<2?`var(--c${c[0]?.[0]??0})`:`linear-gradient(90deg,${c.map(([k,a,b])=>`var(--c${k}) ${a.toFixed(1)}% ${b.toFixed(1)}%`).join(',')})`}
+const pcs=(t,id)=>[...Array(t.w)].map((_,i)=>({x:i,l:1,d:1,id:`${id}:w:${i}`})).concat([...Array(t.n)].map((_,j)=>({x:t.w+j/t.d,l:1/t.d,d:t.d,id:`${id}:${t.d}:${j}`})));
+const pcH=(ps,span,runs)=>ps.map((q,i)=>{const h=q.h??1,g=q.l*U>14?2:1,lab=q.l*U>=36&&h*HH>=44;
+ return`<i class="pc" data-id="${q.id}" style="--i:${Math.min(i,14)};left:calc(${pct(q.x/span)} + ${g/2}px);width:calc(${pct(q.l/span)} - ${g}px);top:${pct(q.y||0)};height:calc(${pct(h)} - ${h<1?1:0}px);${runs?'background:'+tint(q.x,q.l,runs):''}">${lab?q.d===1?'<b>1</b>':fr(1,q.d):''}</i>`}).join('');
+const unit=(i,cap)=>`<i class="un" style="left:${pct(i/cap)};width:${pct(1/cap)}"></i>`;
+const vline=(x,cap,c='dv')=>`<i class="${c}" style="left:${pct(x/cap)}"></i>`;
+const hline=(y,x,l,cap)=>`<i class="hz" style="top:${pct(y)};left:${pct(x/cap)};width:${pct(l/cap)}"></i>`;
+function cells(t,units,cap){let h='';const top=ceil(val(t));
+ for(let i=0;i<units;i++){h+=unit(i,cap);if(t.n&&i>=t.w&&i<top)for(let q=1;q<t.d;q++)h+=vline(i+q/t.d,cap)}return h}
+function gridPcs({p,q,n,d}){const out=[];let i=0;
+ for(let c=0;c*q<p;c++)for(let j=0;j<n;j++)for(let r=0;r<Math.min(q,p-c*q);r++)out.push({x:c*n/d+j/d,y:r/q,l:1/d,h:1/q,d:d*q,id:`r:${d*q}:${i++}`});
+ return out}
+const gridEnd=g=>ceil(ceil(g.p/g.q)*g.n/g.d);
+
+const tl=(v,c)=>`<span class="tile ${c}"><span>${v}</span></span>`;
+/* o.k shows the number that top and bottom are being multiplied (or divided) by */
+const fig=(t,c,o={})=>{const x=o.k?`<b class="dot">${o.s||'·'}</b>`+tl(o.k,'mul'):'';
+ return(t.w||!t.n?tl(t.w,c):'')+(t.n?`<span class="frac"><span class="r">${tl(o.top??t.n,c)}${x}</span><i class="bar"></i><span class="r">${tl(t.d,'den')}${x}</span></span>`:'')};
+function setFig(i,h){const f=$('f'+i);f.innerHTML=`<span class="fi">${h}</span>`;f.style.fontSize='';const k=(f.clientWidth-8)/f.firstChild.offsetWidth;if(k<1)f.style.fontSize=`calc(var(--h)*${(.42*k).toFixed(3)})`}
+
+let cur=null;
+/* what the stage shows for a position in the game */
+function scene(s,o={}){
+ const one=!s.r&&s.in.length===1?s.in[0]:null,g=w=>s.in.includes(w);
+ const col=s.op==='*'?{a:0,b:0}:{a:0,b:1};
+ const m=done(s)?['joy','Оце порядок!']:s.r?['meh',s.r.n>=s.r.d?'Та це ж ціла плитка!':'Можна більшими?']
+  :one?['meh',s.op==='-'?'Кусай рівненько!':s.op==='*'?'Скільки брати?':'Ще таких самих!']:['meh',s.op==='*'?'Тут я не вередую!':'Беру лише однакові!'];
+ return{cap:S.cap,mood:m,live:true,
+  A:{t:s.a,c:col.a,gone:g('a'),who:'a',sten:s.op==='*'},B:{t:s.b,c:col.b,gone:g('b'),who:'b',sign:SG[s.op],eat:s.op==='-'},
+  R:s.r?{t:s.r,...s.r}:one?{t:s[one],runs:[[col[one],val(s[one])]],who:one}:null,...o}}
+const opH=q=>`<b class="op ${q?.eat?'neg':q?.sign==='·'?'mul':''}">${q?.sign||''}</b>`;
+const figOf=(i,v)=>{const q=v[i];if(!q)return i==='R'?opH()+tl('?','ask'):'';
+ return opH(i==='B'?q:null)+(v.figs?.[i]??q.fig??fig(q.t,i==='R'?'c'+(q.runs?.[0]?.[0]??0):q.eat?'neg':q.sten?'mul':'c'+q.c))};
+
+function fit(){
+ const W=stage.clientWidth,H=stage.clientHeight,small=W<=760,fix=small?176:158;
+ HH=Math.max(44,Math.min(90,(H-fix)/3.6));eqEl.style.setProperty('--h',HH+'px');
+ eqEl.style.paddingTop=Math.max(4,(H-fix-HH*3.6)/2)+'px'}
+function island(){const L=$('lR'),y=L.offsetTop+L.offsetHeight-10,W=stage.clientWidth,w=Math.min(1180,W*.98);
+ $('isl').style.top=y+'px';$('isl').style.height=Math.max(100,stage.clientHeight-y+6)+'px';
+ $('t1').style.cssText=`left:${(W-w)/2+8}px;top:${y-104}px`;$('t2').style.cssText=`left:${(W+w)/2-78}px;top:${y-98}px`}
+function row(i,v){const L=$('l'+i),q=v[i];L.style.visibility=q?'':'hidden';L.classList.toggle('gone',!!q?.gone);if(!q){$('s'+i).innerHTML='';$('f'+i).innerHTML='';return}
+ setFig(i,figOf(i,v));
+ const vv=val(q.t),tag=v.live&&!q.gone?'button':'span',at=v.live&&!q.gone?`data-m="put|${q.who}" aria-label="${pt(q.t)}: покласти в коробку"`:'';
+ let h;
+ if(q.sten){ /* the stencil: horizontal rows, because it cuts across the portion */
+  const[p,n]=q.t.n?[q.t.w*q.t.d+q.t.n,q.t.d]:[q.t.w,1],k=ceil(p/n),cap=Math.max(v.cap,k);let u='',r='';
+  for(let c=0;c<k;c++){u+=unit(c,k);for(let y=1;y<n;y++)u+=hline(y/n,c,1,k);
+   for(let y=0;y<Math.min(n,p-c*n);y++)r+=`<i class="pc" style="left:calc(${pct(c/k)} + 2px);width:calc(${pct(1/k)} - 4px);top:calc(${pct(y/n)} + 1px);height:calc(${pct(1/n)} - 2px)">${HH/n>=26&&U>=36&&n<3?(n===1?'<b>1</b>':''):''}</i>`}
+  h=q.gone?'':`<${tag} class="por sten" ${at} style="width:${pct(k/cap)}">${u+r}</${tag}>`}
+ else{const units=Math.max(1,ceil(vv));
+  h=cells(q.t,units,v.cap)+(q.gone||!vv?'':`<${tag} class="por ${q.eat?'eat':''}" ${at} style="width:${pct(vv/v.cap)}">${pcH(pcs(q.t,q.who||i.toLowerCase()),vv,q.eat?null:[[q.c||0,vv]])}${q.eat?mouth():''}</${tag}>`);
+  if(q.grp)for(let g=0;g<q.t.d*units/q.grp;g++)h+=`<i class="pv grp" style="left:${pct(g*q.grp/q.t.d/v.cap)};width:${pct(q.grp/q.t.d/v.cap)}"></i>`}
+ $('s'+i).innerHTML=h}
+function box(v){const R=v.R;setFig('R',figOf('R',v));let h='',ps=[];
+ if(R?.grid){const g=R.grid,k=gridEnd(g);for(let i=0;i<v.cap;i++){h+=unit(i,v.cap);if(i<k){for(let q=1;q<g.d;q++)h+=vline(i+q/g.d,v.cap);for(let q=1;q<g.q;q++)h+=hline(q/g.q,i,1,v.cap)}}ps=gridPcs(g)}
+ else{h=cells(R?.t||P(0,0,1),v.cap,v.cap);
+  if(R){ps=pcs(R.t,R.who||'r');if(R.src)ps.forEach((q,i)=>{const w=i<R.t.w,j=w?i:i-R.t.w,c=R.cnt[w?0:1],k=j<c?0:1;q.id=`${R.src[k]}:${w?'w':R.t.d}:${k?j-c:j}`})}}
+ if(ps.length){const b=v.live&&R.who;h+=`<${b?'button':'span'} class="por w1 ${b?'in':''}" ${b?`data-m="in|${R.who}" aria-label="${pt(R.t)} у коробці"`:''}>${pcH(ps,v.cap,R.runs)}</${b?'button':'span'}>`}
+ $('sR').innerHTML=h}
+
+const KN=k=>`<button class="tool kn" data-m="cut|${k}" aria-pressed="${held===k}" aria-label="Ніж: порізати кожну часточку на ${k}"><svg viewBox="0 0 62 54" aria-hidden="true"><rect x="38" y="6" width="23" height="13" rx="5" fill="var(--mul)" stroke="var(--ring)" stroke-width="2"/><path d="M3 4h40v36Q24 53 3 43z" fill="#e6eff6" stroke="var(--ring)" stroke-width="2"/><path d="M4 36Q24 46 42 34v6Q24 52 4 42z" fill="#b4c7d6"/></svg><b>${k}</b></button>`;
+const MO=k=>`<button class="tool mo" data-m="red|${k}" aria-label="Формочка: злити часточки по ${k}"><svg viewBox="0 0 62 54" aria-hidden="true"><path d="M8 3h46q5 0 5 5v6q-5 3 0 7v6q-5 3 0 7v7q0 5-5 5H8q-5 0-5-5v-7q5-3 0-7v-6q5-3 0-7V8q0-5 5-5z" fill="var(--den)" stroke="var(--ring)" stroke-width="2"/></svg><b>: ${k}</b></button>`;
+const chipH=(id,t)=>`<button class="chip" data-chip="${id}">${t}</button>`;
+function tools(v){let c='',h='';
+ if(v.live){const s=st,m=next(s);
+  if(s.r){if(m?.t==='comp')h=chipH('comp',s.r.n>=2*s.r.d?'Скласти цілі плитки':'Скласти цілу плитку');
+   else if(m){c='Злити часточки по:';h=moulds().map(MO).join('')}}
+  else if(m?.t==='brk')h=chipH('brk','Розламати цілу плитку');
+  else if(m?.t==='imp')h=chipH('imp','Розламати цілі плитки');
+  else if(s.op==='*')c='Для множення ніж не потрібен';
+  else if(S.kn){c='Порізати кожну часточку на:';h=knives().map(KN).join('')}}
+ $('tools').innerHTML=(c?`<span class="cap">${c}</span>`:'')+(h?`<div class="set">${h}</div>`:'')}
+
+const mid=r=>[r.left+r.width/2,r.top+r.height/2];
+let first=true;
+function draw(v,o={}){
+ cur=v;const old=new Map;eqEl.querySelectorAll('.pc[data-id]').forEach(n=>old.set(n.dataset.id,n.getBoundingClientRect()));o.from?.forEach((r,id)=>old.set(id,r));
+ eqEl.classList.toggle('mix',v.cap>1||[v.A,v.B].some(q=>q&&mixed(q.t)));fit();U=$('sA').clientWidth/v.cap;
+ row('A',v);row('B',v);box(v);mood(...v.mood);tools(v);island();
+ stage.classList.toggle('win',!!v.live&&done(st));
+ for(const i of'ABR')$('s'+i).classList.toggle('chop',o.chop===i&&!calm);
+ if(!first&&!calm&&!o.cut)eqEl.querySelectorAll('.pc[data-id]').forEach(n=>{const p=old.get(n.dataset.id);if(!p||!p.width)return;
+  const r=n.getBoundingClientRect(),a=mid(p),b=mid(r),dx=a[0]-b[0],dy=a[1]-b[1],kx=p.width/(r.width||1),ky=p.height/(r.height||1);
+  if(Math.abs(dx)+Math.abs(dy)>1||Math.abs(kx-1)+Math.abs(ky-1)>.05)n.animate([{transform:`translate(${dx}px,${dy}px) scale(${kx},${ky})`},{transform:'none'}],{duration:o.slow||420,easing:o.slow?'ease-in-out':'cubic-bezier(.3,1.25,.5,1)'})});
+ first=false}
+
+/* ---------- sound ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('drib-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('drib-'+k,JSON.stringify(v))}catch{}}};
+let ac,sound=store.get('sound',true);
+function tone(f,to=f,d=.12,at=0,g=.07,w='triangle'){if(!sound)return;try{ac??=new AudioContext;if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=w;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+const sfx={up:()=>tone(330,440),over:()=>tone(520,620,.06,0,.04),chop:()=>{for(let i=0;i<3;i++)tone(900,160,.07,i*.08,.07,'square')},land:()=>{tone(300,180,.12);tone(420,300,.1,.07)},no:()=>tone(200,130,.25),pop:()=>{tone(520,700,.08);tone(780,1000,.1,.08)},eat:()=>tone(260,90,.09,0,.08,'sawtooth'),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,i*.11))};
+
+/* ---------- dragging ---------- */
+let st,live=false,ghost=null,busy=false,held=0,run=0,restT=0,later=null;
+const drop=()=>{clearTimeout(restT);later=null},settle=()=>{const f=later;drop();f?.()},defer=(f,ms)=>{drop();later=f;restT=setTimeout(settle,ms)};
+const unkey=k=>{const[t,x]=k.split('|');return t==='put'||t==='in'?{t,who:x}:{t,k:+x}};
+const elOf=m=>eqEl.querySelector(`[data-m="${m.t}|${m.t==='put'?m.who:m.k}"]`);
+const midY=i=>{const L=$('l'+i);return L.offsetTop+L.offsetHeight/2};
+function lift(m,touch){
+ settle();const el=elOf(m);if(!el)return null;
+ const r=el.getBoundingClientRect(),R=stage.getBoundingClientRect(),[cx,cy]=mid(r),g=document.createElement('div');
+ g.id='ghost';g.style.cssText=`width:${r.width}px;height:${r.height}px;font-size:${HH}px`;g.style.setProperty('--h',HH+'px');
+ const c=el.cloneNode(true);c.removeAttribute('data-m');c.tabIndex=-1;g.append(c);stage.append(g);el.classList.add('lifted');sfx.up();
+ ghost={m,g,el,x0:cx-R.left,y0:cy-R.top,tg:null,off:touch&&m.t!=='put'?34:0};place(ghost.x0,ghost.y0);return ghost}
+/* which strip is under the thing being dragged */
+function target(m,y){const d=i=>Math.abs(y-midY(i)),h=HH;
+ if(m.t==='put')return y>midY('R')-h*.95?'r':null;
+ if(m.t==='red')return d('R')<h*.85?'r':null;
+ const c=[['a',st.in.includes('a')?'R':'A'],['b',st.in.includes('b')?'R':'B']].map(([w,i])=>[w,d(i)]).sort((p,q)=>p[1]-q[1])[0];
+ return c[1]<h*.62?c[0]:null}
+function place(x,y){const q=ghost;if(!q)return;q.x=x;q.y=y;q.g.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
+ const t=target(q.m,y+q.off*.4);if(t!==q.tg){q.tg=t;hover(q.m,t);if(t)sfx.over()}}
+const lineOf=w=>st.in.includes(w)?'R':w.toUpperCase();
+/* the preview: where the knife would cut, which pieces the mould would join, how a portion would lie in the box */
+function hover(m,t){
+ eqEl.querySelectorAll('.pv').forEach(n=>n.remove());eqEl.querySelectorAll('.hot').forEach(n=>n.classList.remove('hot','ok','bad'));
+ ghost?.g.classList.toggle('see',!!t&&m.t==='put');
+ for(const i of'ABR')if(cur[i])setFig(i,figOf(i,cur));mood(...cur.mood);
+ if(!t)return;const cap=cur.cap,add=(i,h)=>$('s'+i).insertAdjacentHTML('beforeend',h),box=(c,x,l,s='')=>`<i class="pv ${c}" style="left:${pct(x/cap)};width:${pct(l/cap)};${s}"></i>`;
+ let i='R',cls='ok';
+ if(m.t==='cut'){const p=st[t];i=lineOf(t);cls='mul';
+  if(p.n){let h='';for(let c=p.w*p.d;c<ceil(val(p))*p.d;c++)for(let q=1;q<m.k;q++)h+=vline((c+q/m.k)/p.d,cap,'pv cutl');add(i,h);
+   if(!expert())setFig(i,opH(i==='B'?cur.B:null)+fig(p,t==='b'?(st.op==='-'?'neg':'c1'):'c0',{k:m.k}))}
+  else{let h='';for(let q=1;q<m.k;q++)h+=vline(p.w-1+q/m.k,cap,'pv cutl');add(i,h)}}
+ else if(m.t==='red'){const r=st.r,bad=r.n%m.k||r.d%m.k,e=ceil(val(r));cls=bad?'bad':'ok';
+  for(let g=0;g*m.k<(e-r.w)*r.d;g++)add('R',box('grp'+(bad?' bad':''),r.w+g*m.k/r.d,Math.min(m.k,(e-r.w)*r.d-g*m.k)/r.d));
+  if(!bad&&!expert())setFig('R',opH()+fig(r,'c0',{k:m.k,s:':'}));if(bad)mood('sad','Так не ділиться!')}
+ else{const p=st[m.who],res=apply(st,m);cls=res.err?'bad':'ok';
+  if(st.op==='*'&&st.in.length&&!res.err){const g=res.st.r.grid,vb=g.n/g.d;
+   for(let c=0;c*g.q<g.p;c++)for(let r=0;r<Math.min(g.q,g.p-c*g.q);r++)add('R',box('row',c*vb,vb,`top:${pct(r/g.q)};height:${pct(1/g.q)}`))}
+  else if(!res.err||res.err==='diff'){const o=st.in.length?st[st.in[0]]:null,v0=o?val(o):0,x=st.op==='-'&&o?v0-val(p):v0;
+   add('R',box('land'+(res.err?' bad':''),Math.max(0,x),val(p),`--s:${U/dn(p)}px`))}
+  if(res.err==='diff')mood('sad','Фу, різні!');else if(res.err)mood('sad','Ні-ні, зажди!');else if(st.in.length&&st.op!=='*')mood('joy','О, однакові!')}
+ $('l'+i).classList.add('hot',cls)}
+function endGhost(){const q=ghost;if(!q)return;ghost=null;q.g.remove();q.el.classList.remove('lifted');if(cur)hover(q.m,null)}
+const tween=(ms,fn)=>new Promise(res=>{const r=run,t0=performance.now();if(calm)ms=1;const f=t=>{if(r!==run)return res(false);const k=Math.min(1,Math.max(0,(t-t0)/ms));fn(k);k<1?requestAnimationFrame(f):res(true)};requestAnimationFrame(f)});
+const ease=k=>k<.5?2*k*k:1-2*(1-k)*(1-k);
+async function goBack(){const q=ghost;if(!q)return;busy=true;const x=q.x,y=q.y,ok=await tween(260,k=>place(x+(q.x0-x)*ease(k),y+(q.y0-y)*ease(k)));if(!ok)return;endGhost();busy=false}
+function goal(m){const i=m.t==='cut'?lineOf(m.who):'R',s=$('s'+i),R=stage.getBoundingClientRect(),r=s.getBoundingClientRect(),v=m.t==='cut'?val(st[m.who]):m.t==='red'?val(st.r):0;
+ return[m.t==='put'?ghost.x0:r.left-R.left+v/2*U,midY(i)]}
+async function carry(m,ret){if(busy||ghost)return false;busy=true;if(!lift(m)){busy=false;return false}
+ const q=ghost,[tx,ty]=goal(m);
+ const ok=await tween(ret?2600:800,k=>{const e=ret?(k<.4?ease(k/.4):k<.64?1:ease((1-k)/.36)):ease(k);place(q.x0+(tx-q.x0)*e,q.y0+(ty-q.y0)*e)});
+ if(!ok)return false;busy=false;
+ if(ret)endGhost();else await land();return true}
+function sparks(x,y,n,cs=['#ffcf24','#e23d2b','#1d5fd6','#7a3ccf','#fff']){if(calm)return;for(let i=0;i<n;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${x}px;top:${y}px;background:${cs[i%cs.length]}`;if(cs.length<3)b.style.width=b.style.height='8px';stage.append(b);const a=Math.random()*6.28,r=(n>20?60:20)+Math.random()*(n>20?260:60);b.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+50}px) rotate(${a*200}deg) scale(.4)`,opacity:0}],{duration:600+Math.random()*600,easing:'cubic-bezier(.2,.7,.5,1)'}).finished.then(()=>b.remove(),()=>b.remove())}}
+const crumbs=(x,y,n)=>sparks(x,y,n,['#9a5527','#643110']);
+
+let down=null;
+/* a quick throw must not look like a fling to the browser: after a fling it swallows the next tap.
+   The listener also sits on the touched element itself, because that element may be redrawn during the drag */
+const mine=e=>{if(down&&down.m.t!=='in'&&e.cancelable)e.preventDefault()};
+stage.addEventListener('touchmove',mine,{passive:false});
+stage.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-m]');if(b&&e.pointerType==='touch')e.target.addEventListener('touchmove',mine,{passive:false});if(demo)stopDemo();if(!b||!live||busy||ghost||e.button)return;
+ down={m:unkey(b.dataset.m),x:e.clientX,y:e.clientY,id:e.pointerId,on:false,touch:e.pointerType==='touch'};if(down.m.t!=='in')try{stage.setPointerCapture(e.pointerId)}catch{}});
+stage.addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.id||down.m.t==='in')return;
+ const dx=e.clientX-down.x,dy=e.clientY-down.y;
+ if(!down.on){if(Math.hypot(dx,dy)<5)return;hold(0);if(!lift(down.m,down.touch)){down=null;return}down.on=true}
+ if(ghost)place(ghost.x0+dx,ghost.y0+dy-ghost.off)});
+const up=e=>{if(!down||e.pointerId!==down.id)return;const d=down;down=null;
+ if(!d.on){if(e.type==='pointerup')tap(d.m,false);return}
+ if(e.type==='pointerup'&&ghost?.tg)land();else goBack()};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('click',e=>{const c=e.target.closest('[data-chip]');if(c&&live&&!busy)return chip(c.dataset.chip);
+ const b=e.target.closest('#eq [data-m]');if(b&&e.detail===0&&live&&!busy)tap(unkey(b.dataset.m),true)});
+/* a tap works too: first the knife, then the portion */
+function hold(k){held=k;eqEl.querySelectorAll('.kn').forEach(n=>n.setAttribute('aria-pressed',n.dataset.m==='cut|'+k))}
+function tap(m,key){
+ if(m.t==='cut'){hold(held===m.k?0:m.k);if(held)say(`Ніж ${held} у руці. Тепер торкнися порції, яку хочеш порізати.`);return}
+ if(m.t==='red')return carry(m);
+ if(held){const k=held;hold(0);return carry({t:'cut',who:m.who,k})}
+ if(m.t==='put')key?carry(m):say('Не натискай, а тягни в коробку.')}
+
+/* ---------- a move ---------- */
+const expert=()=>view!=='urok'&&$('expert').checked;
+async function land(){
+ const q=ghost,m=q.m.t==='cut'?{...q.m,who:q.tg}:q.m,res=apply(st,m);
+ if(res.err){sfx.no();const L=$('l'+(m.t==='cut'?lineOf(m.who):'R'));L.classList.remove('shake');void L.offsetWidth;L.classList.add('shake');say(refuse(m,res.err));return goBack()}
+ if(expert()){const z=quiz(m,res.st);if(z&&!(await ask(z)))return goBack()}
+ const from=new Map;q.g.querySelectorAll('.pc[data-id]').forEach(n=>from.set(n.dataset.id,n.getBoundingClientRect()));
+ await commit(m,res.st,from)}
+async function chip(t){settle();const m={t},res=apply(st,m);if(expert()){const z=quiz(m,res.st);if(z&&!(await ask(z)))return}await commit(m,res.st)}
+async function commit(m,s,from){
+ const prev=copy(st),hist={st:prev,notes:copy(S.notes),moves:S.moves,last:S.last};
+ if(m.t==='put'&&prev.op==='-'&&s.r){endGhost();busy=true;const ok=await eat(prev);if(!ok)return;busy=false}
+ S.hist.push(hist);S.moves++;S.last=m.t==='put'&&!s.r?null:{prev,m};write(prev,m,s);st=s;endGhost();
+ const i=m.who&&lineOf(m.who),y=midY(i||'R');
+ if(m.t==='cut'){sfx.chop();const p=prev[m.who];
+  draw(scene(st,p.n?{figs:{[i]:fig(p,m.who==='b'?(st.op==='-'?'neg':'c1'):'c0',{k:m.k})}}:{}),{chop:i});if(p.n)defer(()=>draw(scene(st),{cut:true}),1300);
+  crumbs($('s'+i).offsetLeft+$('l'+i).offsetLeft+val(p)/2*U,y,10)}
+ else if(m.t==='red'){sfx.pop();draw(scene(st,{figs:{R:fig(prev.r,'c0',{k:m.k,s:':'})}}),{chop:'R'});defer(()=>draw(scene(st),{cut:true}),1300)}
+ else if(m.t==='put'&&s.r?.grid){sfx.chop();draw(scene(st),{from});const g=s.r.grid;
+  if(g.p<g.q&&!calm){let h='';for(let j=0;j<g.n;j++)h+=`<i class="pc lost" style="left:${pct(j/g.d/S.cap)};width:calc(${pct(1/g.d/S.cap)} - 2px);top:${pct(g.p/g.q)};height:${pct(1-g.p/g.q)}"></i>`;$('sR').insertAdjacentHTML('beforeend',h)}
+  /* the same pieces laid in a row, so that they can be joined into larger ones */
+  if(!done(st))defer(()=>{delete st.r.grid;draw(scene(st),{slow:700})},1500)}
+ else{m.t==='put'?sfx.land():(sfx.chop(),crumbs($('sR').offsetLeft+U/2,midY('R'),8));draw(scene(st),{from})}
+ after(moved(m,prev))}
+async function eat(p){ /* the mouth goes along the pieces from the right end */
+ const ps=[...$('sR').querySelectorAll('.pc')],w=p.a.w,v=[...ps.slice(ps.length-p.b.n).reverse(),...ps.slice(w-p.b.w,w).reverse()];
+ const R=stage.getBoundingClientRect(),at=v.map(n=>mid(n.getBoundingClientRect())[0]-R.left),y=midY('R'),d=document.createElement('div');
+ d.innerHTML=mouth('chomp');const s=d.firstChild;s.style.cssText=`right:auto;top:${y-HH*.33}px;z-index:6;--h:${HH}px`;stage.append(s);let gone=0;$('sB').querySelector('.por').style.visibility='hidden';
+ const ok=await tween(Math.min(1700,350+v.length*220),k=>{const f=k*v.length,i=Math.min(v.length-1,Math.floor(f)),a=i?at[i-1]:at[0]+HH*.5;s.style.left=a+(at[i]-a)*Math.min(1,f-i)-HH*.33+'px';
+  while(gone<Math.min(v.length,Math.floor(f+.35))){v[gone].style.visibility='hidden';crumbs(at[gone],y,4);sfx.eat();gone++}});
+ s.remove();return ok}
+
+/* what is written in the notebook */
+const F1=t=>P(0,t.n,t.d);
+function joined(p,r){const{a,b}=p;
+ if(p.op==='*'){const q=r.grid;return ex('',`${q.p} · ${q.n}`,a.n&&b.n?`${q.q} · ${q.d}`:q.q*q.d)}
+ return a.n&&b.n?ex(p.op==='+'?a.w+b.w:a.w-b.w,`${a.n} ${SG[p.op]} ${b.n}`,a.d):''}
+function write(p,m,s){const L=S.notes.at(-1),push=h=>S.notes.push({h:'= '+h});
+ if(m.t==='put'&&!s.r)return;
+ if(m.t==='cut'){const t=p[m.who];L.op=t.n?`${nt(F1(t))} = ${ex('',`${t.n} · ${m.k}`,`${t.d} · ${m.k}`)}`:`${t.w} = ${nt(s[m.who])}`}
+ if(m.t==='brk')L.op=`${nt(p.a)} = ${nt(s.a)}`;
+ if(m.t==='imp'){const t=mixed(p.a)?p.a:p.b;L.op=`${nt(t)} = ${ex('',`${t.w} · ${t.d} + ${t.n}`,t.d)}`}
+ if(m.t==='red')L.op=`${nt(F1(p.r))} = ${ex('',`${p.r.n} : ${m.k}`,`${p.r.d} : ${m.k}`)}`;
+ if(m.t==='comp')L.op=`${nt(F1(p.r))} = ${nt(P(s.r.w-p.r.w,s.r.n,s.r.d))}`;
+ if(m.t==='put'){const j=joined(p,s.r);push((j?j+' = ':'')+nt(s.r))}
+ else push(s.r?nt(s.r):pair(s))}
+
+function refuse(m,err){
+ if(err==='diff'){const o=st[st.in[0]],t=st[m.who],[lo,hi]=o.d<t.d?[o,t]:[t,o];
+  return`Різні! У коробці ${kind(o)}, а ти несеш ${kind(t)}. `+(hi.d%lo.d?'Поріж і ті, і ті так, щоб усі часточки стали однакові.':`Поріж ${kind(lo)} так, щоб вийшли ${kind(hi)}.`)}
+ if(err==='empty')return st.op==='-'?`Поки нема чого відкушувати. Спершу поклади в коробку ${nt(st.a)}.`:`Спершу поклади в коробку ${nt(st.b)}, а тоді бери від цього ${nt(st.a)}.`;
+ if(err==='few')return`Не вистачає окремих часточок: у коробці їх ${st.a.n}, а треба ${st.b.n}. Розламай цілу плитку.`;
+ if(err==='mixed')return'Спершу розламай цілі плитки, щоб усе було в однакових часточках.';
+ if(err==='crumb')return'Так дрібно, що лишаться самі крихти. Візьми менший ніж або скасуй хід.';
+ return err==='nodivN'?`${cnt(st.r.n)} не розкласти купками по ${m.k}: щось лишиться. Шукай число, на яке діляться і ${st.r.n}, і ${st.r.d}.`
+  :`У цілій плитці ${cnt(st.r.d)}, а це не ділиться на ${m.k}. Шукай число, на яке діляться і ${st.r.n}, і ${st.r.d}.`}
+function moved(m,p){
+ if(m.t==='cut'){const t=p[m.who],s=st[m.who],same=dn(st.a)===dn(st.b)&&st.a.n&&st.b.n;
+  return(t.n?`Кожну часточку порізали на ${m.k}. Їх стало ${times(m.k)} більше, а шоколаду стільки ж: ${nt(F1(t))} = ${nt(F1(s))}.`:`Цілу плитку порізали на ${m.k}. Шоколаду стільки ж: 1 = ${fr(m.k,m.k)}.`)
+   +(same?' Тепер усі часточки однакові.':'')}
+ if(m.t==='brk')return`Одну цілу плитку розламали на ${cnt(st.a.d)}. Шоколаду стільки ж, зате тепер є що відкусити.`;
+ if(m.t==='imp'){const t=mixed(p.a)?p.a:p.b,s=mixed(p.a)?st.a:st.b;return`Кожну цілу розламали на ${cnt(t.d)}: ${nt(t)} = ${nt(s)}.`}
+ if(m.t==='red')return`Кожні ${cnt(m.k)} злилися в одну. Верх і низ поділили на ${m.k}, а шоколаду стільки ж.`;
+ if(m.t==='comp')return`З ${p.r.n} часточок зібрали ${st.r.w-p.r.w===1?'цілу плитку':'цілі плитки'}: ${nt(F1(p.r))} = ${nt(P(st.r.w-p.r.w,st.r.n,st.r.d))}.`;
+ if(!st.r)return`${nt(p[m.who])} у коробці. `+(p.op==='+'?'Тепер вона чекає на такі самі часточки.':p.op==='-'?`Тепер тягни до неї червоний рот, він забере ${nt(p.b)}.`:`Тепер тягни на неї фіолетовий трафарет ${nt(p.a)}.`);
+ const{a,b}=p,D=st.r.n?st.r.d:a.d;
+ if(p.op==='*'){const g=st.r.grid;return g.q===1?`Узяли порцію ${g.p} ${pl(g.p,['раз','рази','разів'])}: ${g.p} · ${g.n} = ${cnt(g.p*g.n)}. Самі часточки не змінилися.`
+  :`Порізали впоперек на ${g.q} і взяли ${g.p}. Узятих часточок ${g.p} · ${g.n} = ${g.p*g.n}, а в усій плитці ${g.q} · ${g.d} = ${g.q*g.d}.`}
+ if(!a.n||!b.n)return'Цілі плитки до цілих, а часточки лишилися як були.';
+ return p.op==='+'?`Часточки однакові, тож рахуємо штуки: ${a.n} + ${b.n} = ${a.n+b.n}. Знаменник ${a.d} той самий, бо самі часточки не змінилися.`
+  :`Було ${cnt(a.n)}, забрали ${b.n}, лишилося ${a.n-b.n}. Знаменник ${a.d} той самий, бо самі часточки не змінилися.`}
+
+function after(msg){
+ if(done(st)){S.won=true;sfx.win();setTimeout(()=>sparks(stage.clientWidth*.5,midY('R'),28),150);
+  const{a,b,op}=S.start;let t=`${pair(S.start)} = ${nt(st.r)}. `;
+  if(op==='+'&&a.n&&b.n&&!a.w&&!b.w){const z=P(0,a.n+b.n,a.d+b.d),c=cmpV(a,b);
+   t+=c?`А якби скласти і верх, і низ, вийшло б ${nt(z)}, менше за саму ${nt(c>0?a:b)}.`:`А якби скласти і верх, і низ, вийшло б ${nt(z)}, тобто знову ${nt(a)}, ніби нічого й не додали.`}
+  if(op==='-')t+=st.r.n||st.r.w?`Перевірмо: ${nt(st.r)} + ${nt(b)} = ${nt(a)}, сходиться!`:'З’їли все до крихти.';
+  if(op==='*')t+=!a.n?`Це те саме, що ${Array(Math.min(a.w,4)).fill(nt(b)).join(' + ')}${a.w>4?' + …':''}.`:val(a)<1?`Помножили, а стало менше! Бо взяли тільки частину: ${nt(a)} від ${nt(b)}.`:`Перший множник більший за 1, тому й шоколаду стало більше, ніж ${nt(b)}.`;
+  const ex=S.moves+S.err-S.par;
+  if(ex>0&&!S.err&&op!=='*'&&S.moves>S.par)t+=` Можна й коротше: досить знаменника ${lcm(dn(a),dn(b))}.`;
+  if(view==='hra'){const n=ex<=0?3:ex<=2?2:1;if(n>(stars[S.src]||0)){stars[S.src]=n;store.set('stars',stars)}t+=` ${'★'.repeat(n)}`;strip()}
+  say(t)}
+ else{const m=next(st),tail={comp:' Набралася ціла плитка, склади її.',red:' Ці часточки можна злити в більші.',brk:` Але окремих часточок замало: є ${st.a.n}, а треба ${st.b.n}. Розламай цілу плитку.`};say(msg+(tail[m?.t]||''))}
+ book();ctl()}
+
+/* ---------- the mode where the student decides what happens to the fraction ---------- */
+function quiz(m,s){
+ const O=(h,v,why,ok)=>({h,v,why,ok}),out=[],add=(...o)=>out.push(O(...o));let q,real;
+ if(m.t==='cut'&&st[m.who].n){const t=F1(st[m.who]),k=m.k,{n,d}=t;real=t;q=`Ніж ${k} порізав кожну часточку. Чим стане ${nt(t)}?`;
+  add(ex('',`${n} · ${k}`,`${d} · ${k}`),P(0,n*k,d*k),'',1);
+  add(ex('',n,`${d} · ${k}`),P(0,n,d*k),`Знизу часточок побільшало, а зверху лишилося ${n}? Тоді шоколаду поменшало б. Узяті часточки теж порізали.`);
+  add(ex('',`${n} + ${k}`,`${d} + ${k}`),P(0,n+k,d+k),`Ніж не додає ${k}, а ділить кожну часточку на ${k}. Подивись, шоколаду стало б не стільки.`);
+  add(ex('',`${n} · ${k}`,d),P(0,n*k,d),`Верх збільшили, а низ ні? Тоді шоколаду стало б ${times(k)} більше.`)}
+ else if(m.t==='brk'||m.t==='cut'){const t=m.t==='brk'?st.a:st[m.who],r=m.t==='brk'?s.a:s[m.who],D=r.d,top=v=>t.n?`${t.n} + ${v}`:v;real=t;q=`Одну цілу плитку розламали. Чим стане ${nt(t)}?`;
+  add(ex(t.w-1,top(D),D),r,'',1);
+  add(ex(t.w,top(D),D),P(t.w,t.n+D,D),'Цілу розламали, а вона досі порахована як ціла? Цілих стало на одну менше.');
+  const z=D===10?1:10;add(ex(t.w-1,top(z),D),P(t.w-1,t.n+z,D),`Ми позичаємо не ${z===10?'десяток':'одну часточку'}, а цілу плитку. У ній ${cnt(D)}.`)}
+ else if(m.t==='imp'){const t=mixed(st.a)?st.a:st.b;real=t;q=`Усі цілі розламали. Чим стане ${nt(t)}?`;
+  add(ex('',`${t.w} · ${t.d} + ${t.n}`,t.d),P(0,t.w*t.d+t.n,t.d),'',1);
+  add(ex('',`${t.w} + ${t.n}`,t.d),P(0,t.w+t.n,t.d),`У кожній цілій ${cnt(t.d)}, а не одна.`);
+  add(ex('',`${t.w} · ${t.n}`,t.d),P(0,t.w*t.n,t.d),`Цілих ${t.w}, у кожній ${cnt(t.d)}. Їх треба порахувати й додати ${t.n}.`)}
+ else if(m.t==='red'){const{n,d}=st.r,k=m.k;real=F1(st.r);q=`Часточки злилися по ${k}. Чим стане ${nt(real)}?`;
+  add(ex('',`${n} : ${k}`,`${d} : ${k}`),P(0,n/k,d/k),'',1);
+  add(ex('',n,`${d} : ${k}`),P(0,n,d/k),'Часточки стали більші, а взято стільки ж штук? Тоді шоколаду побільшало б.');
+  if(n>k&&d>k)add(ex('',`${n} − ${k}`,`${d} − ${k}`),P(0,n-k,d-k),`Ми нічого не викидаємо, а зливаємо по ${k}. Тому ділимо, а не віднімаємо.`);
+  add(ex('',`${n} : ${k}`,d),P(0,n/k,d),'Узятих стало менше, бо вони більші. Але ж і в усій плитці їх тепер менше.')}
+ else if(m.t==='comp'){const{w,n,d}=st.r,k=Math.floor(n/d);real=F1(st.r);q=`Складаємо цілу плитку. Чим стане ${nt(real)}?`;
+  add(n===k*d?String(k):ex(k,`${n} − ${k*d}`,d),P(k,n-k*d,d),'',1);
+  add(ex(k,n,d),P(k,n,d),'Цілу вже порахували, а її часточки лишилися зверху? Їх порахували двічі.');
+  add(n-1>0?ex(k,`${n} − 1`,d):'',P(k,n-1,d),`На цілу плитку пішла не одна часточка, а ${d}.`)}
+ else if(s.r&&st.op==='*'){const{p,q:c,n,d}=s.r.grid,A=st.a,B=st.b;real=F1(s.r);q=`Скільки буде ${pair(st)}?`;
+  add(joined(st,s.r),real,'',1);
+  if(c===1||d===1){const[x,y,D]=[p,n,c*d];
+   add(ex('',`${x} · ${y}`,`${Math.min(A.n?B.w:A.w,99)} · ${D}`),P(0,x*y,(A.n?B.w:A.w)*D),`Дріб не змінився б: верх і низ помножили на те саме. А шоколаду ж узяли більше.`);
+   add(ex('',`${x} + ${y}`,D),P(0,x+y,D),'Це додавання. А ми беремо порцію кілька разів.')}
+  else{add(ex('',`${p} · ${n}`,Math.max(c,d)),P(0,p*n,Math.max(c,d)),`Порізали ще й упоперек, тож у плитці вже не ${Math.max(c,d)} часточок, а ${c} · ${d} = ${c*d}.`);
+   add(ex('',`${p} · ${d}`,`${c} · ${n}`),P(0,p*d,c*n),'Навхрест дроби ділять. А множать верх на верх і низ на низ.');
+   add(ex('',`${p} + ${n}`,`${c} + ${d}`),P(0,p+n,c+d),'Це схоже на додавання, та й додають не так. Тут верх множимо на верх, а низ на низ.')}}
+ else if(s.r&&st.a.n&&st.b.n){const{a,b}=st,D=a.d,o=SG[st.op],w=st.op==='+'?a.w+b.w:a.w-b.w,x=S.start.a,y=S.start.b;real=P(s.r.w,s.r.n,D);q=`Скільки буде ${pair(st)}?`;
+  add(ex(w,`${a.n} ${o} ${b.n}`,D),real,'',1);
+  if(st.op==='+'){add(ex(w,`${a.n} + ${b.n}`,`${D} + ${D}`),P(w,a.n+b.n,2*D),`Часточки ж не подрібнішали: у цілій плитці їх так само ${D}, а не ${2*D}. Дивись, скільки шоколаду зникло б.`);
+   if(x.n&&y.n&&x.d!==y.d){const z=P(w,x.n+y.n,x.d+y.d),big=cmpV(x,y)>0?x:y;add(ex(w,`${x.n} + ${y.n}`,`${x.d} + ${y.d}`),z,w?'Так складати не можна: часточки були різні. Дивись, скільки шоколаду зникло б.':`${nt(z)} менше, ніж сама ${nt(big)}. Додали шоколаду, а стало менше? Так не буває.`)}
+   else add(ex(w,`${a.n} + ${b.n}`,`${D} · ${D}`),P(w,a.n+b.n,D*D),`Знаменник каже, якого розміру часточка. Вони не змінилися, тож унизу так само ${D}.`)}
+  else{add(ex(w,`${a.n} − ${b.n}`,`${D} − ${D}`),null,'Унизу вийшов би 0. А плитки з нуля часточок не буває!');
+   if(x.n>y.n&&x.d>y.d)add(ex(w,`${x.n} − ${y.n}`,`${x.d} − ${y.d}`),P(w,x.n-y.n,x.d-y.d),'Так віднімати не можна: часточки були різні. Дивись, скільки шоколаду вийшло б.');
+   else add(ex(w,`${a.n} + ${b.n}`,D),P(w,a.n+b.n,D),'Це додавання. А рот забирає шоколад, а не приносить.')}}
+ else return null;
+ const seen=[];const ops=out.filter(o=>o.h&&(o.ok||!o.v||(Math.abs(val(o.v)-val(real))>1e-9&&val(o.v)>0))&&!seen.includes(o.h)&&seen.push(o.h)).slice(0,3);
+ return{q,real,ops}}
+let pickRes=null;
+function ask(z){return new Promise(res=>{
+ const box=$('pick'),d=$('pops'),ops=z.ops.sort(()=>Math.random()-.5);
+ box.children[0].innerHTML=z.q;$('cmp').innerHTML='';
+ d.innerHTML=ops.map((o,i)=>`<button id="op${i}">${o.h}</button>`).join('');
+ box.hidden=false;busy=true;d.firstChild.focus({preventScroll:true});
+ pickRes=v=>{pickRes=null;box.hidden=true;busy=false;res(v)};
+ [...d.children].forEach((b,i)=>b.onclick=()=>{const o=ops[i];if(o.ok)return pickRes(true);
+  S.err++;sfx.no();b.disabled=true;say(o.why);
+  /* the mistake, shown as chocolate next to the real amount */
+  if(!o.v){$('cmp').innerHTML='';return}
+  const u=U,cap=Math.max(1,ceil(val(z.real)),ceil(val(o.v))),bar=(t,c)=>`<div>${cells(t,cap,cap)}<span class="por w1">${pcH(pcs(t,'q'),cap,[[c,99]]).replace(/data-id="[^"]*"/g,'')}</span></div>`;
+  U=30;$('cmp').innerHTML=`<span>Насправді</span>${bar(z.real,0)}<span>А було б</span>${bar(o.v,1)}`;U=u})})}
+$('pickno').onclick=()=>pickRes?.(false);
+
+/* ---------- why it is allowed: the same move, frame by frame ---------- */
+function why(p,m){
+ const s=apply(p,m).st,one=(t,o={})=>({t,c:m.who==='b'&&p.op!=='*'?1:0,...o}),W=(...t)=>Math.max(1,...t.map(q=>ceil(val(q))));
+ const f=(cap,c,A,B,R,say=['meh',''],h='')=>({v:{cap,A,B,R,mood:say},cap:c,h});
+ if(m.t==='cut'){const t=p[m.who];
+  if(!t.n){const a=P(1,0,1),b=P(0,m.k,m.k);return[f(1,'Була ціла плитка, тобто 1.',one(a)),f(1,`Порізали її на ${cnt(m.k)}. Усі ${m.k} на місці, тож це ${nt(b)}.`,one(a),one(b,{sign:'='})),f(1,`Кінці збігаються, шоколаду стільки ж: 1 = ${nt(b)}.`,one(a),one(b,{sign:'='}),null,['joy','Стільки ж!'])]}
+  const a=F1(t),b=P(0,t.n*m.k,t.d*m.k),c=W(a),x=fig(a,'c'+one(a).c,{k:m.k});
+  return[f(c,`Було ${nt(a)}: у плитці ${cnt(t.d)}, узяли ${t.n}.`,one(a),null,null,['meh',''],nt(a)),
+   f(c,`Кожну часточку порізали на ${m.k}. У плитці стало ${t.d} · ${m.k} = ${b.d}, а взятих ${t.n} · ${m.k} = ${b.n}.`,one(a),one(b,{sign:'=',fig:x}),null,['meh',''],`${nt(a)} = ${ex('',`${t.n} · ${m.k}`,`${t.d} · ${m.k}`)}`),
+   f(c,`Подивись на кінці: вони збігаються. Часточок більше, самі вони дрібніші, а шоколаду стільки ж.`,one(a),one(b,{sign:'='}),null,['joy','Стільки ж!'],`${nt(a)} = ${nt(b)}`),
+   f(c,`Помножити верх і низ на ${m.k} означає помножити дріб на ${fr(m.k,m.k)}, тобто на 1. А від множення на 1 нічого не міняється.`,one(a),one(b,{sign:'='}),null,['joy','Ото дрібниці!'],`${nt(a)} · 1 = ${nt(b)}`)]}
+ const sc=scene(p),K=S.cap||capOf(p),res=scene(s,{}),bx=(v,o={})=>({cap:K,A:v.A,B:v.B,R:v.R,mood:['meh',''],...o}),fr2=(v,cap)=>({v,cap});
+ if(m.t==='put'&&p.op==='*'){const g=s.r.grid,full={...res.R,grid:{...g,p:g.q},t:P(0,g.n*g.q,g.q*g.d),runs:[[0,99]]};
+  if(g.q===1)return[fr2(bx(sc),`У коробці порція ${nt(p.b)}: ${cnt(g.n)}.`),fr2(bx(res),`Беремо таку порцію ${g.p} ${pl(g.p,['раз','рази','разів'])}. Часточок стає ${g.p} · ${g.n} = ${g.p*g.n}.`),fr2(bx(res),`Розмір часточки не змінився, тому знаменник далі ${g.d}. Множимо тільки верх.`)];
+  return[fr2(bx(sc),`У коробці ${nt(p.b)}. Треба взяти від цього ${nt(p.a)}.`),
+   fr2(bx(res,{R:full,figs:{R:fig(P(0,g.n*g.q,g.d*g.q),'c0')}}),`Ріжемо все впоперек на ${g.q}. У цілій плитці тепер ${g.q} · ${g.d} = ${cnt(g.q*g.d)}. Ось звідки новий знаменник.`),
+   fr2(bx(res),`Беремо ${g.p} з ${g.q} рядів, у кожному по ${g.n}. Разом ${g.p} · ${g.n} = ${cnt(g.p*g.n)}${g.p>g.q?'. Рядів більше, ніж є в порції, тому беремо ще одну таку саму':''}.`),
+   fr2(bx(res),`Тому верх множимо на верх, а низ на низ. Однакові знаменники тут не потрібні: ми не складаємо часточки, а беремо частину від порції.`)]}
+ if(m.t==='put'){const{a,b}=p,D=a.d,x=S.start?.a||a,y=S.start?.b||b;
+  if(!a.n||!b.n)return[fr2(bx(sc),'Цілі плитки й часточки просто лежать поруч.'),fr2(bx(res),'Цілі рахуємо окремо, часточки окремо.')];
+  if(p.op==='-')return[fr2(bx(sc),`У коробці ${cnt(a.n)} по ${fr(1,D)}, а забрати треба ${b.n} таких самих.`),fr2(bx(res),`${a.n} − ${b.n} = ${a.n-b.n}. Просто порахували, скільки штук лишилося.`),fr2(bx(res),`Ті, що лишилися, не стали ні більшими, ні меншими. Тому знаменник далі ${D}.`)];
+  const L=[fr2({...bx(scene({...p,in:[]})),live:false},`Усі часточки однакові: кожна по ${fr(1,D)}.`),fr2(bx(res),`Кладемо поруч і рахуємо штуки: ${a.n} + ${b.n} = ${a.n+b.n}.`),fr2(bx(res),`Знаменник каже не те, скільки взяли, а те, якого розміру часточка. Розмір не змінився, тому внизу далі ${D}.`)];
+  if(x.n&&y.n&&!x.w&&!y.w){const z=P(0,x.n+y.n,x.d+y.d),c=cmpV(x,y),big=c>=0?x:y;L.push(f(Math.max(W(big),W(z)),c?`А якби скласти і верх, і низ, було б ${nt(z)}. Це коротше, ніж сама ${nt(big)}. Додали шоколаду, а стало менше? Так не буває.`:`А якби скласти і верх, і низ, було б ${nt(z)}. Це рівно стільки, як сама ${nt(big)}. Куди ж поділася друга порція?`,{t:big,c:c>=0?0:1},{t:z,c:1,sign:''},null,['sad','Не дрібниця!']))}
+  return L}
+ if(m.t==='red'){const t=F1(p.r),z=P(0,t.n/m.k,t.d/m.k),c=W(t);
+  return[f(c,`Було ${nt(t)}: у плитці ${cnt(t.d)}, узяли ${t.n}.`,{t,c:0}),f(c,`Складаємо їх купками по ${m.k}. Узятих купок ${t.n} : ${m.k} = ${z.n}, а в усій плитці ${t.d} : ${m.k} = ${z.d}.`,{t,c:0,grp:m.k}),f(c,`Довжина та сама. Змінився тільки розмір часточок: ${nt(t)} = ${nt(z)}.`,{t,c:0},{t:z,c:0,sign:'='},null,['joy','Стільки ж!']),
+   f(c,`Це ніж навпаки. Поділити верх і низ на ${m.k} означає поділити дріб на ${fr(m.k,m.k)}, тобто на 1.`,{t,c:0},{t:z,c:0,sign:'='},null,['joy','Ото дрібниці!'])]}
+ if(m.t==='comp'){const t=F1(p.r),q=Math.floor(t.n/t.d),z=P(q,t.n%t.d,t.n%t.d?t.d:1),c=W(t);
+  return[f(c,`Узяли ${cnt(t.n)}, а в плитку вміщується лише ${t.d}.`,{t,c:0}),f(c,`${q*t.d} з них складають ${q===1?'цілу плитку':`цілі плитки, їх ${q}`}. Лишається ${t.n%t.d}.`,{t,c:0,grp:t.d}),f(c,`Шоколаду стільки ж: ${nt(t)} = ${nt(z)}.`,{t,c:0},{t:z,c:0,sign:'='},null,['joy','Стільки ж!'])]}
+ const t=m.t==='brk'||mixed(p.a)?p.a:p.b,z=m.t==='brk'||mixed(p.a)?s.a:s.b,c=W(t);
+ return[f(c,m.t==='brk'?`Треба забрати ${cnt(p.b.n)}, а окремих тільки ${t.n}.`:`Щоб множити, усе має бути в однакових часточках. А тут ще є цілі.`,{t,c:0}),
+  f(c,m.t==='brk'?`Одну цілу розламали на ${cnt(z.d)}. Окремих стало ${t.n} + ${z.d} = ${z.n}, а цілих на одну менше.`:`У кожній цілій ${cnt(t.d)}: ${t.w} · ${t.d} + ${t.n} = ${z.n}.`,{t,c:0},{t:z,c:0,sign:'='}),
+  f(c,`Кінці збігаються, шоколаду стільки ж: ${nt(t)} = ${nt(z)}.`,{t,c:0},{t:z,c:0,sign:'='},null,['joy','Стільки ж!'])]}
+
+/* ---------- the lesson and the levels ---------- */
+const FR=(c,A,B,mo,h)=>({cap:c,v:{cap:1,A,B,R:null,mood:mo||['meh','']},h}),H=fr(1,2),T3=fr(1,3);
+const SL=[
+ {h:'Дрібниці!',p:'Внизу дробу написано, на скільки часточок порізали шоколад, а вгорі, скільки з них узяли. Коробка в нас дріб’язкова: бере лише однакові часточки.',q:'1/2 + 1/3',demo:1,c:'Почни з уроку, він короткий. Або одразу хапай ніж 3 і тягни на половинку.'},
+ {h:'Що каже дріб',p:'Дріб читаємо знизу вгору: спершу плитку ріжуть, потім беруть часточки.',f:()=>[
+  FR('Ось ціла плитка, тобто 1.',{t:P(1,0,1),c:0},null,0,'1'),
+  FR('Порізали її на 4 однакові часточки. Це число пишуть знизу, воно називається знаменник.',{t:P(0,4,4),c:0,fig:fig(P(0,4,4),'ask',{top:'?'})},null,0,fr('?',4)),
+  FR('Узяли 3 з них. Це число пишуть зверху, воно називається чисельник.',{t:P(0,3,4),c:0},null,0,fr(3,4)),
+  FR(`А тепер порівняй ${fr(1,4)} і ${fr(1,8)}. Внизу число більше, а часточка менша, бо ту саму плитку порізали на більше частин.`,{t:P(0,1,4),c:0},{t:P(0,1,8),c:1,sign:''},['meh','8 більше, а часточка менша!'],`${fr(1,4)} > ${fr(1,8)}`)]},
+ {h:'Спокуса',p:'Скільки буде 1/2 + 1/3? Рука сама тягнеться скласти верх із верхом, а низ із низом.',f:()=>[
+  FR(`Зверху 1 + 1 = 2, знизу 2 + 3 = 5. Невже ${fr(2,5)}? Перевірмо шоколадом.`,{t:P(0,1,2),c:0},{t:P(0,1,3),c:1,sign:'+'},['meh','Хм…'],`${H} + ${T3} = ${fr(2,5)} ?`),
+  FR(`Поклали поруч половинку і ${fr(2,5)}. Ой, ${fr(2,5)} коротше! Додали шоколаду, а стало менше? Так не буває.`,{t:P(0,1,2),c:0},{t:P(0,2,5),c:1,sign:''},['sad','Не дрібниця!'],`${fr(2,5)} < ${H}`),
+  FR('Уся біда в тому, що часточки різні. Рахувати штуками можна тільки однакове. Тому коробка й вередує.',{t:P(0,1,2),c:0},{t:P(0,1,3),c:1,sign:'+'},['sad','Беру лише однакові!'],`${H} + ${T3} = ?`)]},
+ {h:'Однакові просто рахуємо',p:'2 яблука і 3 яблука дають 5 яблук. Так само 2 сьомі і 3 сьомі дають 5 сьомих.',q:'2/7 + 3/7',c:'Тягни обидві порції в коробку. Знаменник лишиться 7, бо самі часточки не зміняться.'},
+ {h:'Порізали, а не додали',p:'Ніж робить часточок більше, але шоколаду від цього не більшає.',f:()=>why({a:P(0,1,2),b:P(0,1,3),op:'+',in:[],r:null},{t:'cut',who:'a',k:3}).map(q=>({...q}))},
+ {h:'З різних робимо однакові',p:'Половинку ріжемо на 3, третинку на 2. Тепер усі часточки шості, і коробка задоволена.',q:'1/2 + 1/3',c:`Тягни ніж 3 на ${H}, а ніж 2 на ${T3}. Потім обидві порції в коробку.`},
+ {h:'Відняти означає відкусити',p:'Червоний рот забирає шоколад із коробки. Він теж відкушує лише такі самі часточки.',q:'3/4 - 1/2',c:`Поклади в коробку ${fr(3,4)}. Потім поріж порцію, яку хоче рот, і тягни його до коробки.`},
+ {h:'Дрібне зливаємо в більше',p:'Ніж навпаки: кілька дрібних часточок зливаються в одну більшу. Це і є скорочення дробу.',q:'1/8 + 5/8',c:'Склади обидві порції, а тоді тягни на коробку зелену формочку. Яка підійде і до верху, і до низу?'},
+ {h:'Помножити означає взяти частину',p:'1/2 · 3/4 читаємо так: половина від 3/4. Ріжемо порцію впоперек і беремо половину.',q:'1/2 * 3/4',c:`Поклади в коробку ${fr(3,4)}, а тоді тягни на неї фіолетовий трафарет ${H}. Однакові знаменники тут не потрібні.`},
+ {h:'Усе правило на одній картці',p:'Спершу глянь на часточки, а тоді рахуй.',cards:1,c:'Знаменник каже, які часточки. Чисельник каже, скільки їх. Складаємо і віднімаємо тільки штуки.'}];
+const WL=[['Однакові часточки',['1/3 + 1/3','2/7 + 3/7','4/9 + 4/9'],'Часточки вже однакові. Тягни обидві порції в коробку.'],
+ ['Ріжемо одну порцію',['1/2 + 1/4','1/3 + 2/9','1/2 + 3/8','3/10 + 2/5'],'Часточки різні, але вистачить порізати одну порцію. Яку й на скільки?'],
+ ['Ріжемо обидві',['1/2 + 1/3','1/4 + 2/3','2/5 + 1/2','1/4 + 1/6','3/8 + 1/6'],'Поріж обидві порції так, щоб усі часточки стали однакові.'],
+ ['Віднімання',['5/7 - 2/7','3/4 - 1/2','2/3 - 1/4','4/5 - 1/2','5/6 - 3/4'],'Спершу поклади шоколад у коробку, а тоді веди до неї червоний рот.'],
+ ['Скорочення',['1/8 + 5/8','1/6 + 1/3','5/6 - 1/3','3/10 + 1/2','7/12 - 1/4','1/6 + 3/10'],'Склади, а тоді подивись, чи не можна злити часточки в більші.'],
+ ['Мішані числа',['1/3 + 2/3','2/3 + 3/4','1 1/2 + 1/3','1 1/2 + 1 2/3','1 - 2/5','2 1/4 - 3/4','3 1/4 - 1 2/3'],'Ціла плитка лишається цілою, доки її не розламають.'],
+ ['Множення',['3 * 2/7','1/2 * 1/3','2/3 * 4/5','3/4 * 2/5','2/3 * 3/4','1 1/2 * 2/3','1 1/2 * 1 1/4'],'Перший множник каже, скільки взяти від порції. Спершу поклади порцію в коробку.']];
+const LV=WL.flatMap(([w,q,c],g)=>q.map(s=>({w,g,s,c})));
+let view='urok',idx={urok:0,hra:0},own='2/3 + 1/4',S={},frs=null,fi=0,demo=0,stars=store.get('stars',{});
+const say=h=>$('coach').innerHTML=h;
+const lines=a=>{$('book').innerHTML=a.map(n=>`<div><span>${n.h}</span>${n.op?`<em>${n.op}</em>`:''}</div>`).join('');$('book').scrollTop=1e5},book=()=>lines(S.notes);
+function strip(){$('strip').innerHTML=LV.map((l,i)=>(i&&LV[i-1].g!==l.g?'<i></i>':'')+`<button id="lv${i}" data-l="${i}" aria-label="Рівень ${i+1}, зірок: ${stars[l.s]||0}" ${i===idx.hra?'aria-current="true"':''}>${i+1}<small>${'★'.repeat(stars[l.s]||0)}</small></button>`).join('')}
+function stopDemo(){clearTimeout(demo);demo=0;run++;endGhost();$('pick').hidden=true;pickRes=null;busy=false;down=null;stage.querySelectorAll(':scope>.mouth').forEach(n=>n.remove())}
+function put(src,msg){
+ st=parse(src);held=0;S={src,start:copy(st),cap:capOf(st),hist:[],notes:[{h:pair(st)}],moves:0,err:0,par:solve(st).par,last:null,won:false};
+ S.kn=st.op!=='*'&&dn(st.a)!==dn(st.b);
+ live=true;frs=null;draw(scene(st),{cut:true});say(msg);book();ctl()}
+function frame(){const f=frs[fi];live=false;draw({...f.v,live:false});say(f.cap);
+ if(view==='urok')lines(frs.slice(0,fi+1).filter(q=>q.h));ctl()}
+function show(v){
+ stopDemo();drop();view=v;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.v===v);
+ $('strip').hidden=v!=='hra';$('own').hidden=v!=='svoie';$('exp').hidden=v==='urok';$('p').hidden=v==='hra';
+ const sl=v==='urok'?SL[idx.urok]:null,c=!!sl?.cards;$('cards').hidden=!c;eqEl.hidden=c;$('book').hidden=c;$('isl').style.display=$('t1').style.visibility=$('t2').style.visibility='';if(c){$('isl').style.display='none';$('t1').style.visibility=$('t2').style.visibility='hidden'}document.body.classList.toggle('cards',c);
+ if(sl){$('h').textContent=sl.h;$('p').innerHTML=sl.p.replace(/(\d)\/(\d)/g,(_,a,b)=>fr(a,b));
+  if(c){live=false;frs=null;S={notes:[]};say(sl.c);ctl()}
+  else if(sl.f){S={notes:[]};frs=sl.f();fi=0;frame()}
+  else{put(sl.q,sl.c);if(sl.demo&&!calm)loop()}}
+ if(v==='hra'){const l=LV[idx.hra];$('h').textContent=l.w;strip();const b=$('lv'+idx.hra);$('strip').scrollLeft=b.offsetLeft-$('strip').offsetLeft-$('strip').clientWidth/2+22;put(l.s,l.c)}
+ if(v==='svoie'){$('h').textContent='Свій приклад';$('p').textContent='Впиши два дроби, а між ними +, − або · . Ціле число відділяй пробілом: 1 2/3.';put(own,'Приклад на місці. Дивись, чи однакові часточки.')}}
+function loop(){demo=setTimeout(async()=>{if(!demo)return;const ok=await carry({t:'cut',who:'a',k:3},true);if(ok&&demo)loop()},1500)}
+function ctl(){
+ const b=(id,t,go,off)=>`<button id="${id}" ${go?'class="go"':''} ${off?'disabled':''}>${t}</button>`,sl=view==='urok'?SL[idx.urok]:null;let h='';
+ if(frs&&!sl?.f)h=b('fb','Крок назад',0,!fi)+b('fn',fi<frs.length-1?'Наступний крок':'Зрозуміло',1);
+ else if(sl){h=idx.urok?b('pv','Назад'):'';
+  h+=idx.urok===0?b('nx','Почати урок',1)+b('play','Одразу грати'):sl.cards?b('play','Грати',1):b('nx','Далі',1);
+  if(idx.urok)h+=`<span>${idx.urok} з ${SL.length-1}</span>`;
+  if(sl.q&&idx.urok)h+=b('hint','Покажи',0,S.won)+b('undo','Скасувати хід',0,!S.hist.length)}
+ else{if(S.won)h=view==='hra'?b('nl',idx.hra<LV.length-1?'Наступний рівень':'На перший рівень',1):b('r2','Ще один випадковий',1);else h=b('hint','Підказка');
+  h+=b('undo','Скасувати хід',0,!S.hist.length)+b('again','Спочатку',0,!S.hist.length)}
+ if(!frs&&S.last)h+=b('why','Чому так можна?');
+ $('ctl').innerHTML=h}
+const step=d=>{const sl=SL[idx.urok];if(frs&&sl.f&&frs[fi+d]){fi+=d;return frame()}
+ if(frs&&!sl.f)back();
+ const n=idx.urok+d;if(SL[n]){idx.urok=n;show('urok');if(d<0&&frs){fi=frs.length-1;frame()}}};
+async function hint(){if(busy||!live)return;settle();const m=next(st);if(!m)return;
+ const t=m.who&&st[m.who],L=lcm(dn(st.a),dn(st.b));
+ say(m.t==='cut'?`Шукаємо найменше число, яке ділиться і на ${dn(st.a)}, і на ${dn(st.b)}. Це ${L}. Щоб із ${t.d} стало ${L}, кожну часточку ріжемо на ${m.k}.`
+  :m.t==='put'?(!st.in.length?`Починай із ${nt(t)}: тягни в коробку.`:st.op==='-'?'Тягни червоний рот до коробки.':st.op==='*'?`Тягни трафарет ${nt(t)} на коробку.`:`Часточки вже однакові. Тягни в коробку й ${nt(t)}.`)
+  :m.t==='brk'?'Окремих часточок замало. Натисни «Розламати цілу плитку».':m.t==='imp'?'Щоб множити, перетвори цілі на часточки. Натисни «Розламати цілі плитки».'
+  :m.t==='comp'?`У плитку вміщується ${cnt(st.r.d)}, а їх уже ${st.r.n}. Натисни «${st.r.n>=2*st.r.d?'Скласти цілі плитки':'Скласти цілу плитку'}».`:`І ${st.r.n}, і ${st.r.d} діляться на ${m.k}. Тягни на коробку формочку «: ${m.k}».`);
+ if(!calm&&elOf(m))await carry(m,true)}
+$('ctl').onclick=e=>{const id=e.target.id;if(!id||e.target.disabled)return;
+ if(busy&&!demo&&!pickRes&&!['nx','pv','play'].includes(id))return;
+ if(demo||pickRes||ghost)stopDemo();
+ if(id==='nx')step(1);if(id==='pv')step(-1);if(id==='play')go('hra');if(id==='hint')hint();
+ if(id==='undo'){settle();const h=S.hist.pop();st=h.st;Object.assign(S,{notes:h.notes,moves:h.moves,last:h.last,won:false});draw(scene(st));say('Повернули на крок назад.');book();ctl()}
+ if(id==='again')show(view);
+ if(id==='nl'){idx.hra=(idx.hra+1)%LV.length;show('hra')}
+ if(id==='r2')random();
+ if(id==='why'){settle();frs=why(S.last.prev,S.last.m);fi=0;frame()}
+ if(id==='fb'){fi--;frame()}
+ if(id==='fn'){if(fi<frs.length-1){fi++;frame()}else back()}};
+/* in the game the explanation borrows the stage for a while, then the position comes back */
+function back(){frs=null;live=true;draw(scene(st),{cut:true});say(S.won?`${pair(S.start)} = ${nt(st.r)}. Готово!`:'Продовжуй: у коробку йдуть лише однакові часточки.');book();ctl()}
+$('strip').onclick=e=>{const b=e.target.closest('[data-l]');if(b){idx.hra=+b.dataset.l;show('hra')}};
+
+$('own').onsubmit=e=>{e.preventDefault();try{parse($('src').value);own=$('src').value;show('svoie')}catch(er){stopDemo();$('coach').textContent=er.message;sfx.no()}};
+function random(){const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),D=[2,3,4,5,6,7,8,9,10,12];
+ for(;;){const op='++--*'[R(0,4)],mx=Math.random()<.35,t=()=>{const d=D[R(0,9)];let n;do n=R(1,d-1);while(gcd(n,d)>1);return P(0,n,d)};
+  let a=t(),b=t();if(mx){a.w=R(1,op==='*'?1:2);if(op!=='*')b.w=R(0,1)}
+  if(op==='-'&&cmpV(a,b)<0)[a,b]=[b,a];
+  if((op==='*'?a.d*b.d:lcm(a.d,b.d))>36||!cmpV(a,b))continue;
+  const s=`${pt(a)} ${SG[op]} ${pt(b)}`;if(s===own||capOf(parse(s))>4)continue;
+  $('src').value=own=s;return show('svoie')}}
+$('rnd').onclick=random;
+$('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);store.set('sound',sound);sfx.pop()};$('snd').setAttribute('aria-pressed',sound);
+$('expert').checked=store.get('expert',false);$('expert').onchange=()=>{store.set('expert',$('expert').checked);say($('expert').checked?'Тепер після кожного ходу ти сам кажеш, чим стане дріб.':'Тепер гра рахує дроби сама.')};
+const go=v=>{if(location.hash==='#'+v)show(v);else location.hash=v},VS=['urok','hra','svoie'];
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);show(VS.includes(v)?v:'urok')});
+addEventListener('keydown',e=>{if(e.key==='Escape'){pickRes?.(false);hold(0)}if(view==='urok'&&e.target.tagName!=='INPUT'&&!e.target.closest?.('#book')){if(e.key==='ArrowRight')stopDemo(),step(1);if(e.key==='ArrowLeft')stopDemo(),step(-1)}});
+const ARR='<svg viewBox="0 0 30 24"><path d="M3 12h23m-9-9 9 9-9 9"/></svg>',f0=(n,d,c='c0',o)=>fig(P(0,n,d),c,o);
+$('cards').innerHTML=[[f0(1,2),f0(1,2,'c0',{k:3}),'Часточки різні? Ріж їх, доки стануть однакові. Верх і низ множ на те саме число.'],[f0(3,6)+'<b>+</b>'+f0(2,6,'c1'),f0(5,6),'Часточки однакові? Рахуй штуки. Знаменник не міняється.'],
+ [f0(6,8),f0(6,8,'c0',{k:2,s:':'}),'Можна злити в більші? Верх і низ поділи на те саме число.'],[f0(2,3,'mul')+'<b>·</b>'+f0(4,5),f0(8,15),'Множиш? Верх на верх, низ на низ. Однакові часточки не потрібні.']]
+ .map(c=>`<div><span class="go">${c[0]}${ARR}${c[1]}</span>${c[2]}</div>`).join('');
+let ww='';new ResizeObserver(()=>{const w=stage.clientWidth+'x'+stage.clientHeight;if(w!==ww){ww=w;if(!ghost&&!busy&&!eqEl.hidden&&cur)draw(cur,{cut:true})}}).observe(stage);
+document.fonts?.ready.then(()=>{if(!ghost&&!busy&&!eqEl.hidden&&cur)draw(cur,{cut:true})});
+$('src').value=own;{const v=location.hash.slice(1);show(VS.includes(v)?v:'urok')}
+/* for checks from the browser console */
+window.__t={LV,SL,parse,solve,next,apply,done,why,val,quiz,get st(){return st},get S(){return S},get busy(){return busy},get later(){return !!later}};
+}
+</script>
+</body>
+</html>
